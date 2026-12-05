@@ -18,7 +18,9 @@ void setUp() {}
 void tearDown() {}
 
 namespace {
-UtcSeconds at(const char* iso) { return *timeutil::parseTimestamp(iso); }
+UtcSeconds at(const char* iso) {
+    return *timeutil::parseTimestamp(iso);
+}
 }  // namespace
 
 static void test_real_response() {

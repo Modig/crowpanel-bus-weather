@@ -33,8 +33,7 @@ const char* pickHeader(JsonArrayConst variants) {
 
 bool isRelevant(const Deviation& d, const DisturbanceCriteria& criteria) {
     for (const std::string& line : d.lines) {
-        if (std::find(criteria.lines.begin(), criteria.lines.end(), line) !=
-            criteria.lines.end()) {
+        if (std::find(criteria.lines.begin(), criteria.lines.end(), line) != criteria.lines.end()) {
             return true;
         }
     }

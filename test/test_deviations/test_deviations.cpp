@@ -17,9 +17,13 @@ void setUp() {}
 void tearDown() {}
 
 namespace {
-UtcSeconds at(const char* iso) { return *timeutil::parseTimestamp(iso); }
+UtcSeconds at(const char* iso) {
+    return *timeutil::parseTimestamp(iso);
+}
 
-DisturbanceCriteria criteria() { return bus::disturbanceCriteriaFromConfig(); }
+DisturbanceCriteria criteria() {
+    return bus::disturbanceCriteriaFromConfig();
+}
 
 Deviation make(int importance, const char* from, const char* upto, const char* line) {
     Deviation d;

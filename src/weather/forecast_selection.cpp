@@ -38,8 +38,8 @@ int roundTemperature(float celsius) {
 }
 
 int compassSector8(int fromDegrees) {
-    const int normalized = ((fromDegrees % kDegreesPerCircle) + kDegreesPerCircle) %
-                           kDegreesPerCircle;
+    const int normalized =
+        ((fromDegrees % kDegreesPerCircle) + kDegreesPerCircle) % kDegreesPerCircle;
     // Each sector is 45° wide and centred on its direction, hence the half-sector shift.
     const int sectorWidthTimes2 = 2 * kDegreesPerCircle / kCompassSectors;
     return ((2 * normalized + sectorWidthTimes2 / 2) / sectorWidthTimes2) % kCompassSectors;

@@ -150,8 +150,7 @@ std::optional<UtcSeconds> parseTimestamp(const char* text) {
         ++p;
         int offH = 0;
         int offM = 0;
-        if (!readDigits(p, 2, offH) || !expect(p, ':') || !readDigits(p, 2, offM) ||
-            *p != '\0') {
+        if (!readDigits(p, 2, offH) || !expect(p, ':') || !readDigits(p, 2, offM) || *p != '\0') {
             return std::nullopt;
         }
         return utcFromCivil(t) - sign * (offH * kSecondsPerHour + offM * kSecondsPerMinute);

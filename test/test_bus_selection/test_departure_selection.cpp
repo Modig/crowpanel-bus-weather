@@ -95,10 +95,10 @@ static void test_past_and_cancelled_dropped_next_one_shown() {
 
 static void test_minutes_round_down_and_now_threshold() {
     const std::vector<Departure> input = {
-        dep("1", 1, "A", kT0 + 0),     // leaving this second
-        dep("2", 1, "B", kT0 + 59),    // 59 s -> Nu
-        dep("3", 1, "C", kT0 + 60),    // exactly 1 min
-        dep("4", 1, "D", kT0 + 179),   // 2 min 59 s -> 2
+        dep("1", 1, "A", kT0 + 0),    // leaving this second
+        dep("2", 1, "B", kT0 + 59),   // 59 s -> Nu
+        dep("3", 1, "C", kT0 + 60),   // exactly 1 min
+        dep("4", 1, "D", kT0 + 179),  // 2 min 59 s -> 2
     };
     const auto rows = selectDepartures(input, kT0, kManyRows, kNow);
     TEST_ASSERT_EQUAL(4, rows.size());
@@ -120,8 +120,8 @@ static void test_recomputed_from_stored_times_as_time_passes() {
 static void test_crossing_midnight() {
     const UtcSeconds now = fromStockholm(CivilTime{2026, 12, 5, 23, 58, 0});
     const auto departureTime = *timeutil::parseTimestamp("2026-12-06T00:05:00");
-    const auto rows = selectDepartures({dep("541", 1, "Vällingby", departureTime)}, now,
-                                       kManyRows, kNow);
+    const auto rows =
+        selectDepartures({dep("541", 1, "Vällingby", departureTime)}, now, kManyRows, kNow);
     TEST_ASSERT_EQUAL(7, rows[0].minutes);
 }
 
@@ -137,7 +137,8 @@ static void test_dst_nights() {
     TEST_ASSERT_EQUAL(15, selectDepartures({dep("1", 1, "A", t)}, now, kManyRows, kNow)[0].minutes);
     // 03:00 winter time is 2 h 05 min after 01:55 summer time.
     t = *timeutil::parseTimestamp("2026-10-25T03:00:00");
-    TEST_ASSERT_EQUAL(125, selectDepartures({dep("1", 1, "A", t)}, now, kManyRows, kNow)[0].minutes);
+    TEST_ASSERT_EQUAL(125,
+                      selectDepartures({dep("1", 1, "A", t)}, now, kManyRows, kNow)[0].minutes);
 }
 
 static void test_staleness() {

@@ -66,9 +66,9 @@ DeparturesParseResult parseDepartures(JsonVariantConst root) {
         d.isRealtime = expected.has_value();
         d.time = expected ? *expected : *scheduled;
         const char* journeyState = item["journey"]["state"];
-        d.isCancelled = isNotDepartingState(item["state"]) ||
-                        (journeyState != nullptr &&
-                         std::strcmp(journeyState, kCancelledJourneyState) == 0);
+        d.isCancelled =
+            isNotDepartingState(item["state"]) ||
+            (journeyState != nullptr && std::strcmp(journeyState, kCancelledJourneyState) == 0);
         result.departures.push_back(std::move(d));
     }
     return result;

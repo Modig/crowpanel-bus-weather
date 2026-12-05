@@ -74,8 +74,7 @@ static void test_from_stockholm_repeated_hour_picks_first() {
 static void test_from_stockholm_skipped_hour_is_standard_time() {
     TEST_ASSERT_EQUAL_INT64(utc(2026, 3, 29, 1, 30),
                             fromStockholm(CivilTime{2026, 3, 29, 2, 30, 0}));
-    TEST_ASSERT_EQUAL_INT64(utc(2026, 3, 29, 1, 0),
-                            fromStockholm(CivilTime{2026, 3, 29, 3, 0, 0}));
+    TEST_ASSERT_EQUAL_INT64(utc(2026, 3, 29, 1, 0), fromStockholm(CivilTime{2026, 3, 29, 3, 0, 0}));
 }
 
 static void test_parse_local_without_offset() {
