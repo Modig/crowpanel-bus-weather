@@ -36,10 +36,21 @@ struct WakeEvent {
 struct SchedulerState {
     Mode mode = Mode::Bus;
     timeutil::UtcSeconds busSessionEnd = 0;
-    // Times of the last fetch *attempts* (successful or not), so a failing
-    // source is not retried on every wake.
+    // Times of the last *successful* fetches; a failed source stays due.
     std::optional<timeutil::UtcSeconds> lastDeviationFetch;
     std::optional<timeutil::UtcSeconds> lastWeatherFetch;
+    // Retry backoff: after a failed network cycle nothing is fetched before
+    // retryAt, so a broken Wi-Fi doesn't drain the battery with a connect
+    // attempt on every wake.
+    int consecutiveFailures = 0;
+    std::optional<timeutil::UtcSeconds> retryAt;
+};
+
+// Which of the planned fetches succeeded.
+struct FetchOutcome {
+    bool bus = true;
+    bool deviations = true;
+    bool weather = true;
 };
 
 struct Plan {
@@ -57,7 +68,12 @@ struct Plan {
 // this wake cycle. Call recordFetches() after fetching.
 Plan planCycle(SchedulerState& state, const WakeEvent& event, timeutil::UtcSeconds now);
 
-// Remembers the fetch attempts made for a plan.
-void recordFetches(SchedulerState& state, const Plan& plan, timeutil::UtcSeconds now);
+// Records the outcome of a plan's fetches: successes update the fetch times,
+// any failure extends the retry backoff, a fully successful cycle resets it.
+void recordFetches(SchedulerState& state, const Plan& plan, timeutil::UtcSeconds now,
+                   const FetchOutcome& outcome);
+
+// Seconds to wait before retrying after `failures` consecutive failed cycles.
+uint32_t retryDelaySeconds(int failures);
 
 }  // namespace app

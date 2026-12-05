@@ -52,8 +52,10 @@ void App::fetch(AppState& state, const Plan& plan, UtcSeconds now, bool& connect
         }
     }
 
+    FetchOutcome outcome;
     if (plan.fetchBus) {
         auto departures = connected ? data_.fetchDepartures() : std::nullopt;
+        outcome.bus = departures.has_value();
         state.bus.lastFetchFailed = !departures;
         if (departures) {
             state.bus.departures = std::move(*departures);
@@ -64,14 +66,19 @@ void App::fetch(AppState& state, const Plan& plan, UtcSeconds now, bool& connect
     }
     if (plan.fetchDeviations) {
         auto deviations = connected ? data_.fetchDeviations() : std::nullopt;
+        outcome.deviations = deviations.has_value();
         if (deviations) {
-            state.bus.deviations = std::move(*deviations);
+            // Keep only messages that could ever be shown: few enough to
+            // survive deep sleep in RTC memory.
+            state.bus.deviations =
+                bus::filterRelevant(*deviations, bus::disturbanceCriteriaFromConfig());
         }
-        LOG_INFO("bus", "deviations %s, %u messages", deviations ? "ok" : "FAILED",
+        LOG_INFO("bus", "deviations %s, %u relevant", deviations ? "ok" : "FAILED",
                  static_cast<unsigned>(state.bus.deviations.size()));
     }
     if (plan.fetchWeather) {
         auto forecast = connected ? data_.fetchForecast() : std::nullopt;
+        outcome.weather = forecast.has_value();
         state.weather.lastFetchFailed = !forecast;
         if (forecast) {
             state.weather.steps = std::move(*forecast);
@@ -80,7 +87,12 @@ void App::fetch(AppState& state, const Plan& plan, UtcSeconds now, bool& connect
         LOG_INFO("weather", "%s, %u steps", forecast ? "ok" : "FAILED",
                  static_cast<unsigned>(state.weather.steps.size()));
     }
-    recordFetches(state.scheduler, plan, now);
+    recordFetches(state.scheduler, plan, now, outcome);
+    if (state.scheduler.retryAt) {
+        LOG_WARN(kTag, "fetch failed %d time(s) in a row, next attempt in %u s",
+                 state.scheduler.consecutiveFailures,
+                 static_cast<unsigned>(*state.scheduler.retryAt - now));
+    }
 }
 
 ui::ScreenView App::buildView(const AppState& state, Mode mode, UtcSeconds now) const {

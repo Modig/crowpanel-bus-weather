@@ -60,32 +60,66 @@ UtcSeconds nextWeatherWake(UtcSeconds now) {
     return (hourIndex(now) + 1) * timeutil::kSecondsPerHour + timing::kWeatherFetchOffsetSeconds;
 }
 
+bool networkAllowed(const SchedulerState& state, UtcSeconds now) {
+    return !state.retryAt || now >= *state.retryAt;
+}
+
 }  // namespace
+
+uint32_t retryDelaySeconds(int failures) {
+    constexpr int kSteps =
+        sizeof(timing::kRetryBackoffSeconds) / sizeof(timing::kRetryBackoffSeconds[0]);
+    const int index = std::clamp(failures - 1, 0, kSteps - 1);
+    return timing::kRetryBackoffSeconds[index];
+}
 
 Plan planCycle(SchedulerState& state, const WakeEvent& event, UtcSeconds now) {
     const Mode before = state.mode;
     applyEvent(state, event, now);
+    // A button press always tries: the user wants fresh data now, and presses
+    // are too rare to drain the battery. Timer wakes respect the backoff.
+    const bool allowed = event.kind == WakeEvent::Kind::ButtonPress || networkAllowed(state, now);
 
     Plan plan;
     plan.mode = state.mode;
     plan.modeChanged = event.kind == WakeEvent::Kind::PowerOn || state.mode != before;
     if (state.mode == Mode::Bus) {
-        plan.fetchBus = true;
-        plan.fetchDeviations = deviationsDue(state, now);
+        // Even without a fetch the screen updates: minutes are recomputed
+        // from the stored departure times on every wake.
+        plan.fetchBus = allowed;
+        plan.fetchDeviations = allowed && deviationsDue(state, now);
         plan.nextWake = std::min<UtcSeconds>(now + timing::kBusRefreshSeconds, state.busSessionEnd);
     } else {
-        plan.fetchWeather = weatherDue(state, now);
+        const bool due = weatherDue(state, now);
+        plan.fetchWeather = allowed && due;
         plan.nextWake = nextWeatherWake(now);
+        if (due && !allowed) {
+            plan.nextWake = std::min(plan.nextWake, *state.retryAt);  // retry before the hour
+        }
     }
     return plan;
 }
 
-void recordFetches(SchedulerState& state, const Plan& plan, UtcSeconds now) {
-    if (plan.fetchDeviations) {
+void recordFetches(SchedulerState& state, const Plan& plan, UtcSeconds now,
+                   const FetchOutcome& outcome) {
+    if (!plan.needsNetwork()) {
+        return;
+    }
+    if (plan.fetchDeviations && outcome.deviations) {
         state.lastDeviationFetch = now;
     }
-    if (plan.fetchWeather) {
+    if (plan.fetchWeather && outcome.weather) {
         state.lastWeatherFetch = now;
+    }
+    const bool failed = (plan.fetchBus && !outcome.bus) ||
+                        (plan.fetchDeviations && !outcome.deviations) ||
+                        (plan.fetchWeather && !outcome.weather);
+    if (failed) {
+        ++state.consecutiveFailures;
+        state.retryAt = now + retryDelaySeconds(state.consecutiveFailures);
+    } else {
+        state.consecutiveFailures = 0;
+        state.retryAt.reset();
     }
 }
 

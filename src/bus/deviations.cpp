@@ -121,6 +121,17 @@ std::optional<Deviation> selectDisturbance(const std::vector<Deviation>& deviati
     return *best;
 }
 
+std::vector<Deviation> filterRelevant(const std::vector<Deviation>& deviations,
+                                      const DisturbanceCriteria& criteria) {
+    std::vector<Deviation> relevant;
+    for (const Deviation& d : deviations) {
+        if (d.importance >= criteria.minImportance && isRelevant(d, criteria)) {
+            relevant.push_back(d);
+        }
+    }
+    return relevant;
+}
+
 DisturbanceCriteria disturbanceCriteriaFromConfig() {
     DisturbanceCriteria c;
     c.minImportance = config::sl::kDeviationMinImportance;

@@ -58,6 +58,11 @@ std::optional<Deviation> selectDisturbance(const std::vector<Deviation>& deviati
                                            timeutil::UtcSeconds now,
                                            const DisturbanceCriteria& criteria);
 
+// Messages that could ever be shown (relevant and important enough), in any
+// time window. Applied right after fetching so only a few need storing.
+std::vector<Deviation> filterRelevant(const std::vector<Deviation>& deviations,
+                                      const DisturbanceCriteria& criteria);
+
 // Criteria built from config.h (watched lines, stop areas, threshold).
 DisturbanceCriteria disturbanceCriteriaFromConfig();
 

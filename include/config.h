@@ -60,6 +60,10 @@ constexpr uint32_t kDeviationRefreshSeconds = 5 * 60;
 // If the clock has never been set (no Wi-Fi at first boot), try again after
 // this long instead of following the normal schedule.
 constexpr uint32_t kNoClockRetrySeconds = 60;
+// After consecutive failed fetch cycles (no Wi-Fi, API down), wait this long
+// before trying again; the last value repeats. Short at first (a glitch),
+// then long, so a broken network costs little battery.
+constexpr uint32_t kRetryBackoffSeconds[] = {30, 60, 120, 300, 600};
 // Re-sync the clock via NTP at most this often (only while Wi-Fi is up for a
 // fetch anyway). The RTC drifts a few seconds per day at most.
 constexpr uint32_t kTimeSyncIntervalSeconds = 6 * 60 * 60;
@@ -71,11 +75,32 @@ constexpr uint32_t kTimeSyncIntervalSeconds = 6 * 60 * 60;
 namespace network {
 // Give up on Wi-Fi after this long and show the last data as offline.
 constexpr uint32_t kWifiConnectTimeoutMs = 10 * 1000;
+// Reconnecting to the cached access point/channel skips the scan and usually
+// takes well under a second; if it hasn't worked after this long, the cache
+// is dropped and a normal (scanning) connect gets the rest of the timeout.
+constexpr uint32_t kWifiFastConnectTimeoutMs = 3 * 1000;
 constexpr uint32_t kHttpTimeoutMs = 10 * 1000;
 constexpr uint32_t kNtpTimeoutMs = 5 * 1000;
 constexpr char kNtpServer1[] = "pool.ntp.org";
 constexpr char kNtpServer2[] = "time.google.com";
 }  // namespace network
+
+// ---------------------------------------------------------------------------
+// Power
+// ---------------------------------------------------------------------------
+namespace power {
+// true: deep sleep between wake-ups (normal use). false: stay awake and poll
+// the buttons, which keeps the serial log continuous for debugging.
+constexpr bool kUseDeepSleep = true;
+// CPU clock outside network use: everything else (parsing, rendering) is
+// light work. Wi-Fi + TLS runs faster at a higher clock, so the radio is on
+// for less time.
+constexpr uint32_t kCpuMhzIdle = 80;
+constexpr uint32_t kCpuMhzNetwork = 160;
+// Before deep sleep we wait (at most this long) for all buttons to be
+// released; a held button would wake the chip again immediately.
+constexpr uint32_t kButtonReleaseWaitMs = 2000;
+}  // namespace power
 
 // ---------------------------------------------------------------------------
 // Display refresh
