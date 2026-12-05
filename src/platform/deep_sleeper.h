@@ -16,4 +16,8 @@ app::WakeEvent wakeEventFromReset();
 // Enters deep sleep for `seconds` (or until a button is pressed). Never returns.
 [[noreturn]] void deepSleep(uint32_t seconds);
 
+// Deep sleep with no timer: only a button press wakes the device. Used when
+// there is nothing to update (no Wi-Fi configured).
+[[noreturn]] void deepSleepUntilButton();
+
 }  // namespace platform

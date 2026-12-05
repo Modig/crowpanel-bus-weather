@@ -15,6 +15,7 @@ namespace {
 constexpr char kTag[] = "sleep";
 constexpr uint64_t kMicrosPerSecond = 1000000;
 constexpr uint32_t kMinimumSleepSeconds = 1;
+
 }  // namespace
 
 app::WakeEvent wakeEventFromReset() {
@@ -32,26 +33,43 @@ app::WakeEvent wakeEventFromReset() {
     }
 }
 
-void deepSleep(uint32_t seconds) {
+namespace {
+
+void waitForButtonRelease() {
     // A button still held (e.g. the one that woke us) would wake the chip
     // again at once; give the user a moment to let go.
     const uint32_t start = millis();
     while (pressedButton() && millis() - start < config::power::kButtonReleaseWaitMs) {
         delay(config::buttons::kPollIntervalMs);
     }
-    if (seconds < kMinimumSleepSeconds) {
-        seconds = kMinimumSleepSeconds;
-    }
-    esp_sleep_enable_timer_wakeup(static_cast<uint64_t>(seconds) * kMicrosPerSecond);
+}
+
+[[noreturn]] void sleepNow() {
     // The buttons have external pull-ups, so the RTC peripherals (and their
     // internal pull-ups) can stay powered down during sleep.
     esp_sleep_enable_ext1_wakeup(app::buttonWakeMask(), ESP_EXT1_WAKEUP_ANY_LOW);
     // Keep held pins (the panel power switch, GPIO7 = low) in their state.
     gpio_deep_sleep_hold_en();
-
-    LOG_INFO(kTag, "deep sleep for %u s", static_cast<unsigned>(seconds));
     Serial.flush();
     esp_deep_sleep_start();
+}
+
+}  // namespace
+
+void deepSleep(uint32_t seconds) {
+    waitForButtonRelease();
+    if (seconds < kMinimumSleepSeconds) {
+        seconds = kMinimumSleepSeconds;
+    }
+    esp_sleep_enable_timer_wakeup(static_cast<uint64_t>(seconds) * kMicrosPerSecond);
+    LOG_INFO(kTag, "deep sleep for %u s", static_cast<unsigned>(seconds));
+    sleepNow();
+}
+
+void deepSleepUntilButton() {
+    waitForButtonRelease();
+    LOG_INFO(kTag, "deep sleep until a button is pressed");
+    sleepNow();
 }
 
 }  // namespace platform

@@ -39,4 +39,15 @@ bool isPressed(app::Button button) {
     return false;
 }
 
+bool heldFor(app::Button button, uint32_t ms) {
+    const uint32_t start = millis();
+    while (isPressed(button)) {
+        if (millis() - start >= ms) {
+            return true;
+        }
+        delay(config::buttons::kPollIntervalMs);
+    }
+    return false;
+}
+
 }  // namespace platform

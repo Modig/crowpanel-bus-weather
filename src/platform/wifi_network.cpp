@@ -7,6 +7,7 @@
 
 #include "app/log.h"
 #include "config.h"
+#include "platform/credential_store.h"
 
 #if __has_include("secrets.h")
 #include "secrets.h"
@@ -22,9 +23,15 @@ constexpr uint32_t kStatusPollMs = 50;
 }  // namespace
 
 WifiNetwork::WifiNetwork() {
+    if (loadCredentials(ssid_, sizeof(ssid_), password_, sizeof(password_))) {
+        LOG_DEBUG(kTag, "using credentials from NVS");
+        return;
+    }
 #if HAVE_SECRETS_H
+    // Development fallback, only when nothing has been provisioned.
     std::strncpy(ssid_, SECRET_WIFI_SSID, sizeof(ssid_) - 1);
     std::strncpy(password_, SECRET_WIFI_PASSWORD, sizeof(password_) - 1);
+    LOG_DEBUG(kTag, "using credentials from secrets.h");
 #endif
 }
 
