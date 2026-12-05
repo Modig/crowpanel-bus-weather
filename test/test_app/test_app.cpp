@@ -10,6 +10,7 @@
 #include "app/urls.h"
 #include "bus/departures_parser.h"
 #include "config.h"
+#include "ui/view_builder.h"
 #include "weather/smhi_parser.h"
 
 using app::Refresh;
@@ -242,6 +243,17 @@ static void test_weather_mode_without_fetch_stays_offline_radio() {
     TEST_ASSERT_EQUAL(connects + 1, r.network.connects);  // only the bus fetch
 }
 
+static void test_message_then_bus_screen_is_full_refresh() {
+    Rig r;
+    r.app.showMessage(r.state, ui::buildProvisioningView());
+    TEST_ASSERT_EQUAL(1, r.display.fulls);
+    TEST_ASSERT_TRUE(r.state.shown->kind == ui::ScreenView::Kind::Message);
+    r.state.scheduler.busSessionEnd = kT0 + 600;  // already in a bus session
+    const auto result = r.run(WakeEvent::timer());
+    TEST_ASSERT_TRUE(result.refresh == Refresh::Full);
+    TEST_ASSERT_TRUE(r.state.shown->kind == ui::ScreenView::Kind::Bus);
+}
+
 static void test_urls() {
     TEST_ASSERT_EQUAL_STRING(
         "https://transport.integration.sl.se/v1/sites/5856/departures?transport=BUS&forecast=60",
@@ -268,6 +280,7 @@ int main() {
     RUN_TEST(test_first_boot_sets_clock_then_fetches_on_same_connection);
     RUN_TEST(test_clock_resynced_only_occasionally);
     RUN_TEST(test_weather_mode_without_fetch_stays_offline_radio);
+    RUN_TEST(test_message_then_bus_screen_is_full_refresh);
     RUN_TEST(test_urls);
     return UNITY_END();
 }

@@ -49,6 +49,9 @@ class App {
 
     CycleResult runCycle(AppState& state, const WakeEvent& event);
 
+    // Shows a full-screen message (e.g. Wi-Fi setup) outside the normal cycle.
+    void showMessage(AppState& state, const ui::MessageView& message);
+
   private:
     // True when the clock is set; connects for NTP if it isn't. `connected`
     // tells the caller whether it must disconnect afterwards.

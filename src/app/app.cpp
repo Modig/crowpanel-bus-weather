@@ -110,7 +110,9 @@ ui::ScreenView App::buildView(const AppState& state, Mode mode, UtcSeconds now) 
 
 Refresh App::show(AppState& state, const ui::ScreenView& view, bool modeChanged) {
     const bool changed = !state.shown || *state.shown != view;
-    const Refresh refresh = decideRefresh(state.refresh, changed, modeChanged,
+    // A different kind of screen (e.g. message -> bus) is redrawn completely.
+    const bool kindChanged = state.shown && state.shown->kind != view.kind;
+    const Refresh refresh = decideRefresh(state.refresh, changed, modeChanged || kindChanged,
                                           config::refresh::kPartialRefreshesBeforeFull);
     if (refresh == Refresh::Full) {
         display_.showFull(renderToCanvas(view));
@@ -126,6 +128,12 @@ Refresh App::show(AppState& state, const ui::ScreenView& view, bool modeChanged)
                                            : "unchanged, no refresh");
     state.shown = view;
     return refresh;
+}
+
+void App::showMessage(AppState& state, const ui::MessageView& message) {
+    // Counted as a mode change: always a full refresh, and the next bus or
+    // weather screen will be one too.
+    show(state, ui::ScreenView::of(message), true);
 }
 
 CycleResult App::runCycle(AppState& state, const WakeEvent& event) {

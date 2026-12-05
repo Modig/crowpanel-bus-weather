@@ -103,6 +103,21 @@ constexpr uint32_t kButtonReleaseWaitMs = 2000;
 }  // namespace power
 
 // ---------------------------------------------------------------------------
+// Wi-Fi provisioning (captive portal)
+// ---------------------------------------------------------------------------
+namespace provisioning {
+// Name of the access point the setup portal opens. Must match the
+// instructions in config::text::kProvisioning.
+constexpr char kAccessPointName[] = "BusDisplay-Setup";
+// Holding EXIT this long at start-up opens the portal.
+constexpr uint32_t kHoldToProvisionMs = 5 * 1000;
+// The portal gives up after this long so a forgotten portal can't drain the
+// battery; the device then continues with its old settings (or sleeps until
+// a button is pressed if it has none).
+constexpr uint32_t kPortalTimeoutSeconds = 5 * 60;
+}  // namespace provisioning
+
+// ---------------------------------------------------------------------------
 // Display refresh
 // ---------------------------------------------------------------------------
 namespace refresh {
@@ -214,6 +229,10 @@ constexpr char kNoDepartures[] = "Inga avgångar";
 constexpr char kDisturbance[] = "Störning";
 constexpr char kProvisioningTitle[] = "Wi-Fi-inställning";
 constexpr char kProvisioning[] = "Anslut till Wi-Fi BusDisplay-Setup och öppna 192.168.4.1";
+constexpr char kProvisioningTimeoutNote[] = "Avbryts automatiskt efter 5 minuter.";
+// Shown when there are no Wi-Fi settings and the portal timed out.
+constexpr char kNoWifiTitle[] = "Wi-Fi saknas";
+constexpr char kNoWifiBody[] = "Håll EXIT intryckt i 5 sekunder för att ställa in Wi-Fi.";
 // Status line pieces: "Offline · Uppdaterad 13:24 (12 min sedan)".
 constexpr char kStatusSeparator[] = " · ";
 constexpr char kAgoSuffix[] = "sedan";

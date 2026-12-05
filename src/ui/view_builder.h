@@ -33,6 +33,9 @@ BusView buildBusView(const BusInput& input, timeutil::UtcSeconds now, std::size_
 
 WeatherView buildWeatherView(const WeatherInput& input, timeutil::UtcSeconds now);
 
+// Wi-Fi setup portal instructions.
 MessageView buildProvisioningView();
+// No Wi-Fi settings and the portal timed out: how to try again.
+MessageView buildNoWifiView();
 
 }  // namespace ui

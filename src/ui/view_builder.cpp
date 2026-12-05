@@ -133,7 +133,12 @@ WeatherView buildWeatherView(const WeatherInput& input, timeutil::UtcSeconds now
 }
 
 MessageView buildProvisioningView() {
-    return {config::text::kProvisioningTitle, config::text::kProvisioning};
+    return {config::text::kProvisioningTitle, std::string(config::text::kProvisioning) + ". " +
+                                                  config::text::kProvisioningTimeoutNote};
+}
+
+MessageView buildNoWifiView() {
+    return {config::text::kNoWifiTitle, config::text::kNoWifiBody};
 }
 
 }  // namespace ui

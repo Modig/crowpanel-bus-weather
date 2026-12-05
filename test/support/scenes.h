@@ -160,6 +160,11 @@ inline std::vector<Scene> allScenes() {
         ui::drawMessageScreen(s.canvas, ui::buildProvisioningView());
         scenes.push_back(std::move(s));
     }
+    {
+        Scene s{"no_wifi", panel()};
+        ui::drawMessageScreen(s.canvas, ui::buildNoWifiView());
+        scenes.push_back(std::move(s));
+    }
 
     // Every icon at the large and strip sizes, plus the warning triangle.
     {
