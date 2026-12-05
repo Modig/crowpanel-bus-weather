@@ -1,0 +1,38 @@
+{
+ "createdTime": "2026-10-24T22:00:00Z",
+ "referenceTime": "2026-10-24T22:00:00Z",
+ "geometry": {"type": "Point", "coordinates": [17.821354, 59.42618]},
+ "timeSeries": [
+  {
+   "time": "2026-10-25T02:00:00Z",
+   "intervalParametersStartTime": "2026-10-25T01:00:00Z",
+   "data": {"air_temperature": 0.4, "symbol_code": 26, "precipitation_amount_mean": 1.2,
+            "predominant_precipitation_type_at_surface": 5, "cloud_area_fraction": 8}
+  },
+  {
+   "time": "2026-10-25T00:00:00Z",
+   "intervalParametersStartTime": "2026-10-24T23:00:00Z",
+   "data": {
+    "air_temperature": 9999, "wind_speed": 9999, "wind_speed_of_gust": 9999,
+    "wind_from_direction": 9999, "cloud_area_fraction": 9999,
+    "precipitation_amount_mean": 9999, "predominant_precipitation_type_at_surface": 9999,
+    "thunderstorm_probability": 9999, "symbol_code": 9999
+   }
+  },
+  {
+   "time": "2026-10-25T01:00:00Z",
+   "intervalParametersStartTime": "2026-10-25T00:00:00Z",
+   "data": {"air_temperature": -0.4}
+  },
+  {
+   "time": "not a time",
+   "data": {"air_temperature": 5}
+  },
+  {
+   "time": "2026-10-25T03:00:00Z",
+   "data": {"air_temperature": -2.5, "wind_speed": 12.5, "wind_speed_of_gust": 21.0,
+            "wind_from_direction": 350, "thunderstorm_probability": 35, "symbol_code": 21,
+            "unknown_parameter": [1, 2]}
+  }
+ ]
+}

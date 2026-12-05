@@ -108,6 +108,16 @@ constexpr char kParameters[] =
     "predominant_precipitation_type_at_surface,thunderstorm_probability,symbol_code";
 // SMHI's marker for a missing value in any parameter.
 constexpr double kMissingValue = 9999;
+// Hours in the compact strip, after the current hour (which is shown large).
+constexpr int kStripHours = kTimeseriesCount - 1;
+// Thunder probability (%) is only shown at or above this value; SMHI reports
+// a low single-digit probability almost all the time.
+constexpr int kThunderShowThresholdPercent = 10;
+// Cloud cover (oktas, 0–8) bands used to pick an icon when SMHI sends no
+// symbol code: up to kMostlyClearOktas is sunny, up to kPartlyCloudyOktas is
+// sun behind a cloud, anything more is cloudy.
+constexpr int kMostlyClearOktas = 2;
+constexpr int kPartlyCloudyOktas = 5;
 }  // namespace smhi
 
 // ---------------------------------------------------------------------------
@@ -121,6 +131,17 @@ constexpr char kOffline[] = "Offline";
 constexpr char kNoDepartures[] = "Inga avgångar";
 constexpr char kDisturbance[] = "Störning";
 constexpr char kProvisioning[] = "Anslut till Wi-Fi BusDisplay-Setup och öppna 192.168.4.1";
+
+// Wind direction ("from") in 8 sectors, starting at north, clockwise.
+// Swedish compass: O = öst, V = väst.
+constexpr const char* kCompass8[] = {"N", "NO", "O", "SO", "S", "SV", "V", "NV"};
+
+// Precipitation kinds (see weather::PrecipitationKind).
+constexpr char kPrecipRain[] = "Regn";
+constexpr char kPrecipSnow[] = "Snö";
+constexpr char kPrecipSleet[] = "Snöblandat regn";
+constexpr char kPrecipHail[] = "Hagel";
+constexpr char kPrecipFreezingRain[] = "Underkylt regn";
 }  // namespace text
 
 }  // namespace config
