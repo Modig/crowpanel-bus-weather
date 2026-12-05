@@ -1,0 +1,182 @@
+{
+ "departures": [
+  {
+   "destination": "Jakobsbergs station",
+   "direction_code": 2,
+   "direction": "Jakobsbergs station",
+   "state": "EXPECTED",
+   "display": "7 min",
+   "scheduled": "2026-12-05T13:29:48",
+   "expected": "2026-12-05T13:29:23",
+   "journey": {
+    "id": 2026120500054,
+    "state": "NORMALPROGRESS",
+    "prediction_state": "NORMAL"
+   },
+   "stop_area": {
+    "id": 51430,
+    "name": "Skälby idrottsplats",
+    "type": "BUSTERM"
+   },
+   "stop_point": {
+    "id": 51431,
+    "name": "Skälby idrottsplats"
+   },
+   "line": {
+    "id": 541,
+    "designation": "541",
+    "transport_authority_id": 1,
+    "transport_mode": "BUS"
+   },
+   "deviations": []
+  },
+  {
+   "destination": "Vällingby",
+   "direction_code": 1,
+   "direction": "Vällingby",
+   "state": "EXPECTED",
+   "display": "11 min",
+   "scheduled": "2026-12-05T13:26:00",
+   "expected": "2026-12-05T13:32:51",
+   "journey": {
+    "id": 2026120500051,
+    "state": "NORMALPROGRESS",
+    "prediction_state": "NORMAL"
+   },
+   "stop_area": {
+    "id": 51430,
+    "name": "Skälby idrottsplats",
+    "type": "BUSTERM"
+   },
+   "stop_point": {
+    "id": 51430,
+    "name": "Skälby idrottsplats"
+   },
+   "line": {
+    "id": 541,
+    "designation": "541",
+    "transport_authority_id": 1,
+    "transport_mode": "BUS"
+   },
+   "deviations": []
+  },
+  {
+   "destination": "Vällingby",
+   "direction_code": 1,
+   "direction": "Vällingby",
+   "state": "EXPECTED",
+   "display": "19 min",
+   "scheduled": "2026-12-05T13:41:00",
+   "expected": "2026-12-05T13:41:00",
+   "journey": {
+    "id": 2026120500053,
+    "state": "EXPECTED"
+   },
+   "stop_area": {
+    "id": 51430,
+    "name": "Skälby idrottsplats",
+    "type": "BUSTERM"
+   },
+   "stop_point": {
+    "id": 51430,
+    "name": "Skälby idrottsplats"
+   },
+   "line": {
+    "id": 541,
+    "designation": "541",
+    "transport_authority_id": 1,
+    "transport_mode": "BUS"
+   },
+   "deviations": []
+  },
+  {
+   "destination": "Jakobsbergs station",
+   "direction_code": 2,
+   "direction": "Jakobsbergs station",
+   "state": "EXPECTED",
+   "display": "23 min",
+   "scheduled": "2026-12-05T13:44:48",
+   "expected": "2026-12-05T13:45:33",
+   "journey": {
+    "id": 2026120500056,
+    "state": "NORMALPROGRESS",
+    "prediction_state": "NORMAL"
+   },
+   "stop_area": {
+    "id": 51430,
+    "name": "Skälby idrottsplats",
+    "type": "BUSTERM"
+   },
+   "stop_point": {
+    "id": 51431,
+    "name": "Skälby idrottsplats"
+   },
+   "line": {
+    "id": 541,
+    "designation": "541",
+    "transport_authority_id": 1,
+    "transport_mode": "BUS"
+   },
+   "deviations": []
+  },
+  {
+   "destination": "Vällingby",
+   "direction_code": 1,
+   "direction": "Vällingby",
+   "state": "EXPECTED",
+   "display": "13:56",
+   "scheduled": "2026-12-05T13:56:00",
+   "expected": "2026-12-05T13:56:00",
+   "journey": {
+    "id": 2026120500055,
+    "state": "EXPECTED"
+   },
+   "stop_area": {
+    "id": 51430,
+    "name": "Skälby idrottsplats",
+    "type": "BUSTERM"
+   },
+   "stop_point": {
+    "id": 51430,
+    "name": "Skälby idrottsplats"
+   },
+   "line": {
+    "id": 541,
+    "designation": "541",
+    "transport_authority_id": 1,
+    "transport_mode": "BUS"
+   },
+   "deviations": []
+  },
+  {
+   "destination": "Jakobsbergs station",
+   "direction_code": 2,
+   "direction": "Jakobsbergs station",
+   "state": "EXPECTED",
+   "display": "13:59",
+   "scheduled": "2026-12-05T13:59:48",
+   "expected": "2026-12-05T13:59:48",
+   "journey": {
+    "id": 2026120500058,
+    "state": "EXPECTED"
+   },
+   "stop_area": {
+    "id": 51430,
+    "name": "Skälby idrottsplats",
+    "type": "BUSTERM"
+   },
+   "stop_point": {
+    "id": 51431,
+    "name": "Skälby idrottsplats"
+   },
+   "line": {
+    "id": 541,
+    "designation": "541",
+    "transport_authority_id": 1,
+    "transport_mode": "BUS"
+   },
+   "deviations": []
+  }
+ ],
+ "stop_deviations": []
+}

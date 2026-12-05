@@ -1,0 +1,147 @@
+[
+ {
+  "version": 2,
+  "created": "2026-11-16T09:06:46.227+01:00",
+  "modified": "2026-11-16T09:06:46.227+01:00",
+  "deviation_case_id": 13303808,
+  "publish": {
+   "from": "2026-11-23T03:00:00+01:00",
+   "upto": "2026-12-13T20:00:00+01:00"
+  },
+  "priority": {
+   "importance_level": 5,
+   "influence_level": 5,
+   "urgency_level": 1
+  },
+  "message_variants": [
+   {
+    "header": "Stängd utgång i Skogås",
+    "details": "Den norra utgången mot Storvretsvägen vid Skogås station är stängd mellan 2026-11-23 och 2026-12-13  på grund av underhållsarbete.\n\nResenärer hänvisas till den södra utgången mot Skogås centrum.",
+    "scope_alias": "Pendeltåg 43",
+    "language": "sv"
+   }
+  ],
+  "scope": {
+   "stop_areas": [
+    {
+     "id": 6141,
+     "name": "Skogås",
+     "type": "RAILWSTN",
+     "transport_authority": 1
+    }
+   ],
+   "lines": [
+    {
+     "id": 43,
+     "transport_authority": 1,
+     "designation": "43",
+     "transport_mode": "TRAIN",
+     "group_of_lines": "Pendeltåg"
+    }
+   ]
+  }
+ },
+ {
+  "version": 1,
+  "created": "2026-12-02T12:54:15.263+01:00",
+  "modified": "2026-12-02T12:54:15.263+01:00",
+  "deviation_case_id": 13533822,
+  "publish": {
+   "from": "2026-12-02T12:54:15.26+01:00",
+   "upto": "2026-12-30T18:00:00+01:00"
+  },
+  "priority": {
+   "importance_level": 2,
+   "influence_level": 3,
+   "urgency_level": 1
+  },
+  "message_variants": [
+   {
+    "header": "Avstängd hiss i Huddinge",
+    "details": "Huddinge: Hissen mellan biljetthallen och gatuplan är avstängd sedan 2026-12-02 på grund av tekniskt fel.\n\nDu som är i behov av hiss och ska till eller från Huddinge kan resa via Flemingsberg och därifrån ta ordinare buss 740, 742 eller 172 som åker mellan Flemingsberg och Huddinge. Du kan även resa via Stuvsta och ta ordinare buss 710 som åker mellan Stuvsta och Huddinge.\n\nSök din resa på sl.se eller i appen för att se vilken väg som passar dig bäst. Välj bort pendeltåg som färdmedel under fliken Anpassa resefilter.\n\nPrognos saknas för när hissen åter beräknas vara i drift.\n\nTillgänglighetsgarantin gäller. Det innebär att du som är helt beroende av att hissar eller rulltrappor fungerar för att kunna resa kan få hjälp med att resa vidare till en station där hissen fungerar.\n\nFör mer information om tillgängligheten i Huddinge kan du kontakta SL på telefonnummer 020-120 20 22. Personal specialutbildad om tillgängligheten i SL-trafiken finns att nå dygnet runt, alla dagar i veckan.",
+    "scope_alias": "Pendeltåg 40, 41",
+    "language": "sv"
+   }
+  ],
+  "scope": {
+   "stop_areas": [
+    {
+     "id": 5161,
+     "name": "Huddinge",
+     "type": "RAILWSTN",
+     "transport_authority": 1
+    }
+   ],
+   "lines": [
+    {
+     "id": 40,
+     "transport_authority": 1,
+     "designation": "40",
+     "transport_mode": "TRAIN",
+     "group_of_lines": "Pendeltåg"
+    },
+    {
+     "id": 41,
+     "transport_authority": 1,
+     "designation": "41",
+     "transport_mode": "TRAIN",
+     "group_of_lines": "Pendeltåg"
+    }
+   ]
+  },
+  "categories": [
+   {
+    "group": "FACILITY",
+    "type": "LIFT"
+   }
+  ]
+ },
+ {
+  "version": 1,
+  "created": "2026-12-05T12:01:14.957+01:00",
+  "modified": "2026-12-05T12:01:14.957+01:00",
+  "deviation_case_id": 13568859,
+  "publish": {
+   "from": "2026-12-05T12:01:14.953+01:00",
+   "upto": "2026-12-05T12:58:52.875+01:00"
+  },
+  "priority": {
+   "importance_level": 7,
+   "influence_level": 7,
+   "urgency_level": 1
+  },
+  "message_variants": [
+   {
+    "header": "Förseningar förekommer på grund av spårfel mellan Hemfosa och Segersäng",
+    "details": "Förseningar på upp mot 10 minuter förekommer för Pendeltåg linje 43 på grund av spårfel mellan Hemfosa och Segersäng. Tågen åker långsamt på sträckan.\n\nPrognos saknas för när felet kan vara lagat. \n\n\nTåg kan ställas in eller köra förbi vissa stationer med kort varsel. Var uppmärksam på plattformsskyltar och utrop ombord på tågen.",
+    "scope_alias": "Pendeltåg 43",
+    "language": "sv"
+   }
+  ],
+  "scope": {
+   "stop_areas": [
+    {
+     "id": 6201,
+     "name": "Hemfosa",
+     "type": "RAILWSTN",
+     "transport_authority": 1
+    },
+    {
+     "id": 6211,
+     "name": "Segersäng",
+     "type": "RAILWSTN",
+     "transport_authority": 1
+    }
+   ],
+   "lines": [
+    {
+     "id": 43,
+     "transport_authority": 1,
+     "designation": "43",
+     "transport_mode": "TRAIN",
+     "group_of_lines": "Pendeltåg"
+    }
+   ]
+  }
+ }
+]

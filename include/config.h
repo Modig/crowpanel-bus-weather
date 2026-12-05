@@ -53,4 +53,62 @@ constexpr uint32_t kBusRefreshSeconds = 30;
 constexpr uint32_t kWeatherRefreshSeconds = 60 * 60;
 }  // namespace timing
 
+// ---------------------------------------------------------------------------
+// SL Transport API — bus departures (no API key). See docs/api-notes.md.
+// ---------------------------------------------------------------------------
+namespace sl {
+constexpr char kTransportBaseUrl[] = "https://transport.integration.sl.se/v1";
+// Site ID from GET /sites (new-style IDs, not the old Stop Lookup IDs).
+// 5856 = "Skälby idrottsplats" (abbreviation SKIP), Järfälla.
+constexpr int kBusSiteId = 5856;
+constexpr char kBusStopName[] = "Skälby idrottsplats";
+// How far ahead (minutes) the departures endpoint should look. 60 is the API
+// default; set explicitly so the response size stays predictable.
+constexpr int kDepartureForecastMinutes = 60;
+
+constexpr char kDeviationsBaseUrl[] = "https://deviations.integration.sl.se/v1";
+// 5809 = "Barkarby station" (commuter rail stop area 6051). Site 9703
+// "Barkarby" covers the same stop areas plus a newer one; either works.
+constexpr int kTrainSiteId = 5809;
+// priority.importance_level is only documented as a sort hint (higher = more
+// important). Observed on 2026-12-05: 2 = broken lift, 5 = closed exit,
+// 7 = delays due to track fault. 6 keeps real traffic disruptions and drops
+// facility notices.
+constexpr int kDeviationMinImportance = 6;
+}  // namespace sl
+
+// ---------------------------------------------------------------------------
+// SMHI SNOW1g v1 point forecast (no API key). See docs/api-notes.md.
+// ---------------------------------------------------------------------------
+namespace smhi {
+constexpr char kBaseUrl[] =
+    "https://opendata-download-metfcst.smhi.se/api/category/snow1g/version/1";
+// Järfälla. SMHI snaps to the nearest grid point (59.42618, 17.821354).
+constexpr double kLatitude = 59.42;
+constexpr double kLongitude = 17.83;
+// Forecast steps fetched per update: the step covering the current hour plus
+// the four upcoming hours shown in the strip. Keeps the response ~2 KB.
+constexpr int kTimeseriesCount = 5;
+// Only the parameters we display (the full response is ~76 KB).
+constexpr char kParameters[] =
+    "air_temperature,wind_speed,wind_speed_of_gust,wind_from_direction,"
+    "cloud_area_fraction,precipitation_amount_mean,"
+    "predominant_precipitation_type_at_surface,thunderstorm_probability,symbol_code";
+// SMHI's marker for a missing value in any parameter.
+constexpr double kMissingValue = 9999;
+}  // namespace smhi
+
+// ---------------------------------------------------------------------------
+// UI strings (Swedish, UTF-8)
+// ---------------------------------------------------------------------------
+namespace text {
+constexpr char kNow[] = "Nu";
+constexpr char kMinutes[] = "min";
+constexpr char kUpdatedPrefix[] = "Uppdaterad";
+constexpr char kOffline[] = "Offline";
+constexpr char kNoDepartures[] = "Inga avgångar";
+constexpr char kDisturbance[] = "Störning";
+constexpr char kProvisioning[] = "Anslut till Wi-Fi BusDisplay-Setup och öppna 192.168.4.1";
+}  // namespace text
+
 }  // namespace config
