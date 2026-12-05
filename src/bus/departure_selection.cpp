@@ -20,23 +20,25 @@ std::string directionKey(const Departure& d) {
 
 std::vector<DepartureRow> selectDepartures(const std::vector<Departure>& departures,
                                            timeutil::UtcSeconds now, std::size_t maxRows,
-                                           int nowThresholdSeconds) {
-    std::map<std::string, const Departure*> earliest;
+                                           int nowThresholdSeconds, bool onePerLineAndDirection) {
+    std::vector<const Departure*> chosen;
+    std::map<std::string, std::size_t> indexByDirection;  // only used when de-duplicating
     for (const Departure& d : departures) {
         if (d.isCancelled || d.time < now) {
             continue;
         }
-        auto [it, inserted] = earliest.emplace(directionKey(d), &d);
-        if (!inserted && d.time < it->second->time) {
-            it->second = &d;
+        if (!onePerLineAndDirection) {
+            chosen.push_back(&d);
+            continue;
+        }
+        auto [it, inserted] = indexByDirection.emplace(directionKey(d), chosen.size());
+        if (inserted) {
+            chosen.push_back(&d);
+        } else if (d.time < chosen[it->second]->time) {
+            chosen[it->second] = &d;
         }
     }
 
-    std::vector<const Departure*> chosen;
-    chosen.reserve(earliest.size());
-    for (const auto& entry : earliest) {
-        chosen.push_back(entry.second);
-    }
     // Ties broken by line and destination so the order is stable between
     // refreshes (an unchanged screen must not trigger a redraw).
     std::sort(chosen.begin(), chosen.end(), [](const Departure* a, const Departure* b) {

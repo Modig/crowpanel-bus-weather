@@ -91,7 +91,8 @@ BusView buildBusView(const BusInput& input, timeutil::UtcSeconds now, std::size_
         bus::isBusDataStale(*input.fetchedAt, now, config::sl::kBusDataStaleAfterSeconds);
     view.status = formatStatus(*input.fetchedAt, now, view.offline);
     for (const bus::DepartureRow& row :
-         bus::selectDepartures(input.departures, now, maxRows, config::sl::kNowThresholdSeconds)) {
+         bus::selectDepartures(input.departures, now, maxRows, config::sl::kNowThresholdSeconds,
+                               config::sl::kOneDeparturePerLineAndDirection)) {
         view.rows.push_back({row.line, row.destination, formatMinutes(row)});
     }
     return view;

@@ -118,6 +118,11 @@ constexpr char kBusStopName[] = "Skälby idrottsplats";
 // default; set explicitly so the response size stays predictable.
 constexpr int kDepartureForecastMinutes = 60;
 
+// false: the table shows the next departures soonest first, whatever the
+// line (Skälby idrottsplats is only served by line 541, so "one per line and
+// direction" would leave just two rows). true: only the next departure of
+// each line in each direction.
+constexpr bool kOneDeparturePerLineAndDirection = false;
 // A departure less than this many seconds away is shown as "Nu".
 constexpr int kNowThresholdSeconds = 60;
 // Departure minutes are recomputed from stored times on every wake, so old

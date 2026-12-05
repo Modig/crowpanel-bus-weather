@@ -37,9 +37,12 @@ struct FakeClock : app::IClock {
     std::optional<UtcSeconds> timeAfterSync = kT0;
     int syncs = 0;
     std::optional<UtcSeconds> now() override { return time; }
+    // Like NTP: sets the clock if it was unset, otherwise keeps it running.
     bool sync() override {
         ++syncs;
-        time = timeAfterSync;
+        if (!time) {
+            time = timeAfterSync;
+        }
         return time.has_value();
     }
 };
@@ -109,13 +112,15 @@ static void test_power_on_fetches_bus_and_draws_full() {
     TEST_ASSERT_TRUE(result.refresh == Refresh::Full);
     TEST_ASSERT_EQUAL(config::timing::kBusRefreshSeconds, result.sleepSeconds);
     TEST_ASSERT_TRUE(r.state.shown->kind == ui::ScreenView::Kind::Bus);
-    TEST_ASSERT_EQUAL(2, r.state.shown->bus.rows.size());
+    TEST_ASSERT_EQUAL(5, r.state.shown->bus.rows.size());
 }
 
 static void test_unchanged_screen_is_not_redrawn() {
     Rig r;
+    // Some departures leave at hh:mm:00, so stay clear of minute boundaries.
+    r.clock.time = kT0 + 10;
     r.run(WakeEvent::powerOn());
-    r.clock.time = kT0 + 5;  // same minute, same data
+    r.clock.time = kT0 + 15;  // same minutes for every row, same data
     const auto result = r.run(WakeEvent::timer());
     TEST_ASSERT_TRUE(result.refresh == Refresh::None);
     TEST_ASSERT_EQUAL(1, r.display.fulls);
@@ -157,7 +162,7 @@ static void test_network_failure_keeps_old_data_and_marks_offline() {
     r.run(WakeEvent::timer());
     const ui::BusView& view = r.state.shown->bus;
     TEST_ASSERT_TRUE(view.offline);
-    TEST_ASSERT_EQUAL(2, view.rows.size());  // old departures still shown
+    TEST_ASSERT_EQUAL(5, view.rows.size());  // old departures still shown
     TEST_ASSERT_NOT_EQUAL(std::string::npos, view.status.find("Offline"));
     TEST_ASSERT_EQUAL(1, r.data.departureCalls);  // nothing fetched while offline
 
@@ -175,7 +180,7 @@ static void test_api_failure_keeps_old_data_and_marks_offline() {
     r.clock.time = kT0 + 60;
     r.run(WakeEvent::timer());
     TEST_ASSERT_TRUE(r.state.shown->bus.offline);
-    TEST_ASSERT_EQUAL(2, r.state.shown->bus.rows.size());
+    TEST_ASSERT_EQUAL(5, r.state.shown->bus.rows.size());
     TEST_ASSERT_EQUAL_INT64(kT0, *r.state.bus.fetchedAt);
 }
 
