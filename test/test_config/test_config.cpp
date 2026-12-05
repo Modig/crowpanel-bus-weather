@@ -1,0 +1,30 @@
+// Sanity checks on config.h: catches edits that would make the schedule
+// nonsensical (e.g. a refresh interval longer than the session it belongs to).
+#include <unity.h>
+
+#include "config.h"
+
+void setUp() {}
+void tearDown() {}
+
+static void test_bus_refresh_fits_in_session() {
+    TEST_ASSERT_TRUE(config::timing::kBusRefreshSeconds > 0);
+    TEST_ASSERT_TRUE(config::timing::kBusRefreshSeconds < config::timing::kBusSessionSeconds);
+}
+
+static void test_buttons_are_rtc_capable() {
+    // ESP32-S3 can only wake from deep sleep on GPIO0–21.
+    const int buttons[] = {config::pins::kButtonExit, config::pins::kButtonMenu,
+                           config::pins::kRotaryUp, config::pins::kRotaryDown,
+                           config::pins::kRotaryPress};
+    for (int pin : buttons) {
+        TEST_ASSERT_TRUE(pin >= 0 && pin <= 21);
+    }
+}
+
+int main() {
+    UNITY_BEGIN();
+    RUN_TEST(test_bus_refresh_fits_in_session);
+    RUN_TEST(test_buttons_are_rtc_capable);
+    return UNITY_END();
+}
