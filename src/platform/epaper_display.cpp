@@ -9,6 +9,7 @@
 
 #include <GxEPD2_BW.h>
 #include <SPI.h>
+#include <driver/gpio.h>
 
 #include "app/log.h"
 #include "config.h"
@@ -45,6 +46,8 @@ void writeFrame(const ui::Canvas& canvas, bool alsoPrevious) {
 }  // namespace
 
 void EpaperDisplay::powerOn() {
+    // The power pin is held low through deep sleep; release it first.
+    gpio_hold_dis(static_cast<gpio_num_t>(pins::kEpdPower));
     pinMode(pins::kEpdPower, OUTPUT);
     digitalWrite(pins::kEpdPower, HIGH);
     delay(kPowerSettleMs);
@@ -55,7 +58,14 @@ void EpaperDisplay::powerOn() {
 
 void EpaperDisplay::powerOff() {
     panel().hibernate();
+    SPI.end();
+    // Float the signal lines so the unpowered panel isn't fed through them,
+    // then cut its power and keep the switch off through deep sleep.
+    for (int pin : {pins::kEpdCs, pins::kEpdDc, pins::kEpdRst, pins::kEpdSck, pins::kEpdMosi}) {
+        pinMode(pin, INPUT);
+    }
     digitalWrite(pins::kEpdPower, LOW);
+    gpio_hold_en(static_cast<gpio_num_t>(pins::kEpdPower));
 }
 
 void EpaperDisplay::showFull(const ui::Canvas& next) {

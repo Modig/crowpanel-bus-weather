@@ -32,32 +32,62 @@ bool WifiNetwork::hasCredentials() const {
     return ssid_[0] != '\0';
 }
 
+bool WifiNetwork::waitForConnection(uint32_t start, uint32_t timeoutMs) {
+    while (WiFi.status() != WL_CONNECTED) {
+        if (millis() - start > timeoutMs) {
+            return false;
+        }
+        delay(kStatusPollMs);
+    }
+    return true;
+}
+
 bool WifiNetwork::connect() {
     if (!hasCredentials()) {
         LOG_WARN(kTag, "no credentials configured");
         return false;
     }
+    setCpuFrequencyMhz(config::power::kCpuMhzNetwork);
     const uint32_t start = millis();
     WiFi.persistent(false);  // don't wear flash by re-saving credentials
     WiFi.mode(WIFI_STA);
-    WiFi.begin(ssid_, password_);
-    while (WiFi.status() != WL_CONNECTED) {
-        if (millis() - start > config::network::kWifiConnectTimeoutMs) {
-            LOG_WARN(kTag, "connect timed out after %u ms",
-                     static_cast<unsigned>(config::network::kWifiConnectTimeoutMs));
-            disconnect();
-            return false;
+
+    bool connected = false;
+    if (cache_ != nullptr && cache_->valid) {
+        // Known access point and channel: no scan needed.
+        WiFi.begin(ssid_, password_, cache_->channel, cache_->bssid, true);
+        connected = waitForConnection(start, config::network::kWifiFastConnectTimeoutMs);
+        if (!connected) {
+            LOG_INFO(kTag, "cached access point failed, scanning");
+            cache_->valid = false;
+            WiFi.disconnect();
         }
-        delay(kStatusPollMs);
     }
-    LOG_INFO(kTag, "connected in %u ms, RSSI %d dBm", static_cast<unsigned>(millis() - start),
-             WiFi.RSSI());
+    if (!connected) {
+        WiFi.begin(ssid_, password_);
+        connected = waitForConnection(start, config::network::kWifiConnectTimeoutMs);
+    }
+    if (!connected) {
+        LOG_WARN(kTag, "connect timed out after %u ms",
+                 static_cast<unsigned>(config::network::kWifiConnectTimeoutMs));
+        disconnect();
+        return false;
+    }
+
+    if (cache_ != nullptr) {
+        std::memcpy(cache_->bssid, WiFi.BSSID(), sizeof(cache_->bssid));
+        cache_->channel = WiFi.channel();
+        cache_->valid = true;
+    }
+    LOG_INFO(kTag, "connected in %u ms, RSSI %d dBm, channel %d",
+             static_cast<unsigned>(millis() - start), WiFi.RSSI(), WiFi.channel());
     return true;
 }
 
 void WifiNetwork::disconnect() {
     WiFi.disconnect(true);
     WiFi.mode(WIFI_OFF);
+    setCpuFrequencyMhz(config::power::kCpuMhzIdle);
     LOG_DEBUG(kTag, "radio off");
 }
 
