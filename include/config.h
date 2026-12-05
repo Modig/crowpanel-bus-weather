@@ -130,7 +130,26 @@ constexpr char kUpdatedPrefix[] = "Uppdaterad";
 constexpr char kOffline[] = "Offline";
 constexpr char kNoDepartures[] = "Inga avgångar";
 constexpr char kDisturbance[] = "Störning";
+constexpr char kProvisioningTitle[] = "Wi-Fi-inställning";
 constexpr char kProvisioning[] = "Anslut till Wi-Fi BusDisplay-Setup och öppna 192.168.4.1";
+// Status line pieces: "Offline · Uppdaterad 13:24 (12 min sedan)".
+constexpr char kStatusSeparator[] = " · ";
+constexpr char kAgoSuffix[] = "sedan";
+constexpr char kHoursShort[] = "h";
+
+// Weather screen.
+constexpr char kWeatherPlace[] = "Järfälla";
+constexpr char kNoWeatherData[] = "Ingen väderdata ännu";
+constexpr char kDegree[] = "°";
+constexpr char kWind[] = "Vind";
+constexpr char kGust[] = "byar";
+constexpr char kMetersPerSecond[] = "m/s";
+constexpr char kCloudiness[] = "Molnighet";
+constexpr char kPercent[] = "%";
+constexpr char kMillimeters[] = "mm";
+constexpr char kNoPrecipitation[] = "Uppehåll";
+constexpr char kThunder[] = "Åska";
+constexpr char kDecimalSeparator = ',';
 
 // Wind direction ("from") in 8 sectors, starting at north, clockwise.
 // Swedish compass: O = öst, V = väst.
