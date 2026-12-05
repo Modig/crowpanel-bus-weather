@@ -12,14 +12,16 @@
 namespace weather {
 
 enum class WeatherIcon {
-    Sun,             // clear: smiling sun
-    SunBehindCloud,  // partly cloudy: sun peeking behind a cloud
-    Cloud,           // cloudy: fluffy cloud with a face
-    Rain,            // umbrella with raindrops
-    Snow,            // snowman with falling flakes
-    Sleet,           // umbrella with drops and flakes
-    Thunder,         // cloud with lightning bolt
-    Fog,             // cloud with wavy lines
+    Sun,              // clear: smiling sun
+    SunBehindCloud,   // partly cloudy: sun peeking behind a cloud
+    Cloud,            // cloudy: fluffy cloud with a face
+    Rain,             // umbrella with raindrops
+    Snow,             // snowman with falling flakes
+    Sleet,            // umbrella with drops and flakes
+    Thunder,          // cloud with lightning bolt
+    Fog,              // cloud with wavy lines
+    Moon,             // clear night: smiling crescent moon with stars
+    MoonBehindCloud,  // partly cloudy night
 };
 
 enum class PrecipitationKind { None, Rain, Snow, Sleet, Hail, FreezingRain };
@@ -38,6 +40,9 @@ WeatherIcon iconForStep(const HourlyForecast& step);
 // What to say about precipitation: None when the amount is missing or zero,
 // even if SMHI still reports a type.
 PrecipitationKind precipitationKindForStep(const HourlyForecast& step);
+
+// At night the sun icons become moon icons; everything else is unchanged.
+WeatherIcon forTimeOfDay(WeatherIcon icon, bool isNight);
 
 // Swedish label from config.h; empty string for None.
 const char* precipitationLabel(PrecipitationKind kind);

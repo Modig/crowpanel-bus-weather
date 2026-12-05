@@ -129,6 +129,20 @@ PrecipitationKind precipitationKindForStep(const HourlyForecast& step) {
     return precipitationKindForType(*step.precipitationType);
 }
 
+WeatherIcon forTimeOfDay(WeatherIcon icon, bool isNight) {
+    if (!isNight) {
+        return icon;
+    }
+    switch (icon) {
+        case WeatherIcon::Sun:
+            return WeatherIcon::Moon;
+        case WeatherIcon::SunBehindCloud:
+            return WeatherIcon::MoonBehindCloud;
+        default:
+            return icon;
+    }
+}
+
 const char* precipitationLabel(PrecipitationKind kind) {
     switch (kind) {
         case PrecipitationKind::Rain:

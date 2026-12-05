@@ -20,18 +20,33 @@ static void test_every_symbol_code_maps_to_expected_icon() {
     // Independent restatement of SMHI's table, grouped by meaning.
     const WeatherIcon expected[28] = {
         WeatherIcon::Cloud,  // [0] unused
-        WeatherIcon::Sun, WeatherIcon::Sun,                                     // 1–2
-        WeatherIcon::SunBehindCloud, WeatherIcon::SunBehindCloud,               // 3–4
-        WeatherIcon::Cloud, WeatherIcon::Cloud,                                 // 5–6
-        WeatherIcon::Fog,                                                       // 7
-        WeatherIcon::Rain, WeatherIcon::Rain, WeatherIcon::Rain,                // 8–10
-        WeatherIcon::Thunder,                                                   // 11
-        WeatherIcon::Sleet, WeatherIcon::Sleet, WeatherIcon::Sleet,             // 12–14
-        WeatherIcon::Snow, WeatherIcon::Snow, WeatherIcon::Snow,                // 15–17
-        WeatherIcon::Rain, WeatherIcon::Rain, WeatherIcon::Rain,                // 18–20
-        WeatherIcon::Thunder,                                                   // 21
-        WeatherIcon::Sleet, WeatherIcon::Sleet, WeatherIcon::Sleet,             // 22–24
-        WeatherIcon::Snow, WeatherIcon::Snow, WeatherIcon::Snow,                // 25–27
+        WeatherIcon::Sun,
+        WeatherIcon::Sun,  // 1–2
+        WeatherIcon::SunBehindCloud,
+        WeatherIcon::SunBehindCloud,  // 3–4
+        WeatherIcon::Cloud,
+        WeatherIcon::Cloud,  // 5–6
+        WeatherIcon::Fog,    // 7
+        WeatherIcon::Rain,
+        WeatherIcon::Rain,
+        WeatherIcon::Rain,     // 8–10
+        WeatherIcon::Thunder,  // 11
+        WeatherIcon::Sleet,
+        WeatherIcon::Sleet,
+        WeatherIcon::Sleet,  // 12–14
+        WeatherIcon::Snow,
+        WeatherIcon::Snow,
+        WeatherIcon::Snow,  // 15–17
+        WeatherIcon::Rain,
+        WeatherIcon::Rain,
+        WeatherIcon::Rain,     // 18–20
+        WeatherIcon::Thunder,  // 21
+        WeatherIcon::Sleet,
+        WeatherIcon::Sleet,
+        WeatherIcon::Sleet,  // 22–24
+        WeatherIcon::Snow,
+        WeatherIcon::Snow,
+        WeatherIcon::Snow,  // 25–27
     };
     for (int code = 1; code <= 27; ++code) {
         const auto icon = iconForSymbol(code);
@@ -50,10 +65,10 @@ static void test_unknown_symbol_codes() {
 
 static void test_precipitation_types() {
     const PrecipitationKind expected[] = {
-        PrecipitationKind::None,  PrecipitationKind::Rain,  PrecipitationKind::Rain,
+        PrecipitationKind::None,         PrecipitationKind::Rain,  PrecipitationKind::Rain,
         PrecipitationKind::FreezingRain, PrecipitationKind::Sleet, PrecipitationKind::Snow,
-        PrecipitationKind::Snow,  PrecipitationKind::Sleet, PrecipitationKind::Hail,
-        PrecipitationKind::Snow,  PrecipitationKind::Hail,  PrecipitationKind::Rain,
+        PrecipitationKind::Snow,         PrecipitationKind::Sleet, PrecipitationKind::Hail,
+        PrecipitationKind::Snow,         PrecipitationKind::Hail,  PrecipitationKind::Rain,
         PrecipitationKind::FreezingRain,
     };
     for (int type = 0; type <= 12; ++type) {
@@ -130,6 +145,20 @@ static void test_nothing_known_gives_cloud() {
                       static_cast<int>(iconForStep(HourlyForecast{})));
 }
 
+static void test_night_swaps_sun_for_moon() {
+    TEST_ASSERT_EQUAL(static_cast<int>(WeatherIcon::Moon),
+                      static_cast<int>(weather::forTimeOfDay(WeatherIcon::Sun, true)));
+    TEST_ASSERT_EQUAL(static_cast<int>(WeatherIcon::MoonBehindCloud),
+                      static_cast<int>(weather::forTimeOfDay(WeatherIcon::SunBehindCloud, true)));
+    TEST_ASSERT_EQUAL(static_cast<int>(WeatherIcon::Sun),
+                      static_cast<int>(weather::forTimeOfDay(WeatherIcon::Sun, false)));
+    for (WeatherIcon other : {WeatherIcon::Cloud, WeatherIcon::Rain, WeatherIcon::Snow,
+                              WeatherIcon::Sleet, WeatherIcon::Thunder, WeatherIcon::Fog}) {
+        TEST_ASSERT_EQUAL(static_cast<int>(other),
+                          static_cast<int>(weather::forTimeOfDay(other, true)));
+    }
+}
+
 int main() {
     UNITY_BEGIN();
     RUN_TEST(test_every_symbol_code_maps_to_expected_icon);
@@ -141,5 +170,6 @@ int main() {
     RUN_TEST(test_fallback_from_precipitation);
     RUN_TEST(test_fallback_from_cloud_cover);
     RUN_TEST(test_nothing_known_gives_cloud);
+    RUN_TEST(test_night_swaps_sun_for_moon);
     return UNITY_END();
 }
