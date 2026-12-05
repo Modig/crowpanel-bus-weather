@@ -32,4 +32,15 @@ void drawMessageScreen(Canvas& canvas, const MessageView& view) {
     }
 }
 
+void drawScreen(Canvas& canvas, const ScreenView& view) {
+    switch (view.kind) {
+        case ScreenView::Kind::Bus:
+            return drawBusScreen(canvas, view.bus);
+        case ScreenView::Kind::Weather:
+            return drawWeatherScreen(canvas, view.weather);
+        case ScreenView::Kind::Message:
+            return drawMessageScreen(canvas, view.message);
+    }
+}
+
 }  // namespace ui

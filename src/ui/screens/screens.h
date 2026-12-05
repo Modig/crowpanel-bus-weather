@@ -30,5 +30,6 @@ std::size_t busRowCapacity();  // rows for the real 792 × 272 panel
 void drawBusScreen(Canvas& canvas, const BusView& view);
 void drawWeatherScreen(Canvas& canvas, const WeatherView& view);
 void drawMessageScreen(Canvas& canvas, const MessageView& view);
+void drawScreen(Canvas& canvas, const ScreenView& view);
 
 }  // namespace ui

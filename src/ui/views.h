@@ -69,6 +69,37 @@ struct WeatherView {
 struct MessageView {
     std::string title;
     std::string body;
+
+    bool operator==(const MessageView& o) const { return title == o.title && body == o.body; }
+};
+
+// Whatever is on the panel: one of the three screens.
+struct ScreenView {
+    enum class Kind { Bus, Weather, Message };
+    Kind kind = Kind::Bus;
+    BusView bus;
+    WeatherView weather;
+    MessageView message;
+
+    static ScreenView of(BusView v) { return {Kind::Bus, std::move(v), {}, {}}; }
+    static ScreenView of(WeatherView v) { return {Kind::Weather, {}, std::move(v), {}}; }
+    static ScreenView of(MessageView v) { return {Kind::Message, {}, {}, std::move(v)}; }
+
+    bool operator==(const ScreenView& o) const {
+        if (kind != o.kind) {
+            return false;
+        }
+        switch (kind) {
+            case Kind::Bus:
+                return bus == o.bus;
+            case Kind::Weather:
+                return weather == o.weather;
+            case Kind::Message:
+                return message == o.message;
+        }
+        return false;
+    }
+    bool operator!=(const ScreenView& o) const { return !(*this == o); }
 };
 
 }  // namespace ui

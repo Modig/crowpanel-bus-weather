@@ -51,7 +51,59 @@ constexpr uint32_t kBusRefreshSeconds = 30;
 // Weather refresh cadence. SMHI updates its forecast roughly hourly, so
 // fetching more often would only cost battery.
 constexpr uint32_t kWeatherRefreshSeconds = 60 * 60;
+// Weather is fetched this long after each full hour, once SMHI's hourly
+// update is likely to be out and the "current hour" step has moved on.
+constexpr uint32_t kWeatherFetchOffsetSeconds = 2 * 60;
+// Train disturbances change rarely; fetching them on every 30 s bus update
+// would only cost battery.
+constexpr uint32_t kDeviationRefreshSeconds = 5 * 60;
+// If the clock has never been set (no Wi-Fi at first boot), try again after
+// this long instead of following the normal schedule.
+constexpr uint32_t kNoClockRetrySeconds = 60;
+// Re-sync the clock via NTP at most this often (only while Wi-Fi is up for a
+// fetch anyway). The RTC drifts a few seconds per day at most.
+constexpr uint32_t kTimeSyncIntervalSeconds = 6 * 60 * 60;
 }  // namespace timing
+
+// ---------------------------------------------------------------------------
+// Network
+// ---------------------------------------------------------------------------
+namespace network {
+// Give up on Wi-Fi after this long and show the last data as offline.
+constexpr uint32_t kWifiConnectTimeoutMs = 10 * 1000;
+constexpr uint32_t kHttpTimeoutMs = 10 * 1000;
+constexpr uint32_t kNtpTimeoutMs = 5 * 1000;
+constexpr char kNtpServer1[] = "pool.ntp.org";
+constexpr char kNtpServer2[] = "time.google.com";
+}  // namespace network
+
+// ---------------------------------------------------------------------------
+// Display refresh
+// ---------------------------------------------------------------------------
+namespace refresh {
+// Partial refreshes are fast and flicker-free but slowly build up ghosting;
+// after this many in a row the next refresh is a full one. Mode switches
+// always use a full refresh.
+constexpr int kPartialRefreshesBeforeFull = 10;
+}  // namespace refresh
+
+// ---------------------------------------------------------------------------
+// Buttons
+// ---------------------------------------------------------------------------
+namespace buttons {
+// A press must stay low this long to count (contact bounce).
+constexpr uint32_t kDebounceMs = 30;
+// While awake and waiting, buttons are sampled this often.
+constexpr uint32_t kPollIntervalMs = 20;
+}  // namespace buttons
+
+// ---------------------------------------------------------------------------
+// Logging (serial, 115200 baud)
+// ---------------------------------------------------------------------------
+namespace logging {
+// 0 = errors, 1 = + warnings, 2 = + info, 3 = + debug.
+constexpr int kLevel = 2;
+}  // namespace logging
 
 // ---------------------------------------------------------------------------
 // SL Transport API — bus departures (no API key). See docs/api-notes.md.
