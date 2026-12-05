@@ -15,6 +15,21 @@ pio device monitor               # serial log (115200 baud)
 pio test -e native               # host unit tests (never flashed to the device)
 ```
 
+### Previewing screens without the device
+
+```sh
+tools/render_previews.sh     # renders every sample screen to previews/*.png
+```
+
+The previews use the same UI code as the firmware, so they match the e-paper pixel for pixel.
+The same screens are checked by snapshot tests (`test/test_ui_snapshots`) against the
+references in `test/snapshots/`. After an intentional UI change, review the previews, then run
+`tools/update_snapshots.sh` to re-record the references.
+
+### Formatting
+
+`tools/format.sh` formats all C++ code with `.clang-format`; CI runs `tools/format.sh --check`.
+
 ## Wi-Fi credentials
 
 For development, copy `include/secrets.example.h` to `include/secrets.h` and fill in your SSID

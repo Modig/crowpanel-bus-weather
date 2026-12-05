@@ -17,3 +17,6 @@ previews/
 *.bin
 
 .DS_Store
+
+# Written by snapshot tests on a mismatch
+test/snapshots/*.actual.pbm

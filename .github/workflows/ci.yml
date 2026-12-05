@@ -21,8 +21,11 @@ jobs:
           path: ~/.platformio
           key: pio-${{ runner.os }}-${{ hashFiles('platformio.ini') }}
 
-      - name: Install PlatformIO
-        run: pip install platformio==6.2.0
+      - name: Install PlatformIO and clang-format
+        run: pip install platformio==6.2.0 clang-format==18.1.8
+
+      - name: Check formatting
+        run: tools/format.sh --check
 
       - name: Native unit tests
         run: pio test -e native
