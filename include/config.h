@@ -66,10 +66,22 @@ constexpr char kBusStopName[] = "Skälby idrottsplats";
 // default; set explicitly so the response size stays predictable.
 constexpr int kDepartureForecastMinutes = 60;
 
+// A departure less than this many seconds away is shown as "Nu".
+constexpr int kNowThresholdSeconds = 60;
+// Departure minutes are recomputed from stored times on every wake, so old
+// data never shows wrong countdowns. Beyond this age the list may be missing
+// newly announced departures, so the screen marks it as stale.
+constexpr int kBusDataStaleAfterSeconds = 5 * 60;
+
 constexpr char kDeviationsBaseUrl[] = "https://deviations.integration.sl.se/v1";
-// 5809 = "Barkarby station" (commuter rail stop area 6051). Site 9703
-// "Barkarby" covers the same stop areas plus a newer one; either works.
-constexpr int kTrainSiteId = 5809;
+// We fetch all commuter-train messages (transport_mode=TRAIN, ~5 KB) and
+// filter locally, because 43X has no line ID of its own in the API and a
+// site filter alone misses line-wide delays.
+// A message is relevant if it names one of these lines...
+constexpr const char* kWatchedTrainLines[] = {"43", "43X"};
+// ...or one of these stop areas: 6051 = Barkarby station commuter rail
+// (site 5809 "Barkarby station").
+constexpr int kWatchedTrainStopAreas[] = {6051};
 // priority.importance_level is only documented as a sort hint (higher = more
 // important). Observed on 2026-12-05: 2 = broken lift, 5 = closed exit,
 // 7 = delays due to track fault. 6 keeps real traffic disruptions and drops

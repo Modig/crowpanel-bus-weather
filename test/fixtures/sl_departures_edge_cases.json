@@ -1,0 +1,57 @@
+{
+ "departures": [
+  {
+   "destination": "Vällingby",
+   "direction_code": 1,
+   "state": "EXPECTED",
+   "scheduled": "2026-12-05T13:26:00",
+   "line": {"designation": "541", "transport_mode": "BUS"},
+   "journey": {"state": "NORMALPROGRESS"},
+   "unknown_field": {"nested": [1, 2, 3]}
+  },
+  {
+   "destination": "Jakobsbergs station",
+   "direction_code": 2,
+   "state": "CANCELLED",
+   "scheduled": "2026-12-05T13:29:48",
+   "expected": "2026-12-05T13:29:48",
+   "line": {"designation": "541"},
+   "journey": {"state": "CANCELLED"}
+  },
+  {
+   "destination": "Hägersten via Älvsjö, Östberga",
+   "direction_code": 1,
+   "state": "EXPECTED",
+   "scheduled": "2026-12-05T13:40:00",
+   "expected": "2026-12-05T13:41:30",
+   "line": {"designation": "518"},
+   "journey": {"state": "SLOWPROGRESS"}
+  },
+  {
+   "destination": "Missing line",
+   "direction_code": 1,
+   "scheduled": "2026-12-05T13:45:00"
+  },
+  {
+   "direction_code": 1,
+   "scheduled": "2026-12-05T13:45:00",
+   "line": {"designation": "999"}
+  },
+  {
+   "destination": "No times",
+   "line": {"designation": "998"}
+  },
+  {
+   "destination": "Bad time",
+   "scheduled": "13:56",
+   "line": {"designation": "997"}
+  },
+  {
+   "destination": "Kista",
+   "state": "ATSTOP",
+   "expected": "2026-12-05T13:22:10",
+   "line": {"designation": "518"}
+  }
+ ],
+ "stop_deviations": []
+}
