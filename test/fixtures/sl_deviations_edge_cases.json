@@ -1,0 +1,47 @@
+[
+ {
+  "publish": {"from": "2026-12-05T10:00:00+01:00", "upto": "2026-12-05T18:00:00+01:00"},
+  "priority": {"importance_level": 8, "influence_level": 8, "urgency_level": 1},
+  "message_variants": [
+   {"header": "Inställda avgångar", "language": "en"},
+   {"header": "Inga tåg mellan Barkarby och Jakobsberg på grund av signalfel", "language": "sv"}
+  ],
+  "scope": {"lines": [{"designation": "43X", "transport_mode": "TRAIN"}]}
+ },
+ {
+  "publish": {"from": "2026-12-05T11:00:00+01:00", "upto": "2026-12-05T18:00:00+01:00"},
+  "priority": {"importance_level": 9},
+  "message_variants": [{"header": "Stopp i trafiken på linje 40", "language": "sv"}],
+  "scope": {"lines": [{"designation": "40"}], "stop_areas": [{"id": 9999, "name": "Uppsala C"}]}
+ },
+ {
+  "publish": {"from": "2026-12-05T12:00:00+01:00"},
+  "priority": {"importance_level": 6},
+  "message_variants": [{"header": "Hissen ur funktion på Barkarby station", "language": "sv"}],
+  "scope": {"stop_areas": [{"id": 6051, "name": "Barkarby"}]}
+ },
+ {
+  "publish": {"from": "2026-12-06T05:00:00+01:00", "upto": "2026-12-06T10:00:00+01:00"},
+  "priority": {"importance_level": 9},
+  "message_variants": [{"header": "Framtida banarbete", "language": "sv"}],
+  "scope": {"lines": [{"designation": "43"}]}
+ },
+ {
+  "publish": {"from": "2026-12-05T08:00:00+01:00", "upto": "2026-12-05T13:00:00+01:00"},
+  "priority": {"importance_level": 9},
+  "message_variants": [{"header": "Redan avslutad störning", "language": "sv"}],
+  "scope": {"lines": [{"designation": "43"}]}
+ },
+ {
+  "publish": {"from": "not a date"},
+  "priority": {"importance_level": 9},
+  "message_variants": [{"header": "Trasigt datum", "language": "sv"}],
+  "scope": {"lines": [{"designation": "43"}]}
+ },
+ {
+  "publish": {"from": "2026-12-05T08:00:00+01:00"},
+  "priority": {"importance_level": 9},
+  "message_variants": [],
+  "scope": {"lines": [{"designation": "43"}]}
+ }
+]

@@ -32,6 +32,10 @@ responses from that day.
 - `message_variants[].header` is the short text we show. `details` is the long text.
 - `scope.lines[].designation` / `scope.stop_areas[]` say what is affected. A disruption
   elsewhere on line 43 (e.g. Hemfosa–Segersäng) is *not* returned for `site=5809`.
+- **Decision:** fetch `?transport_mode=TRAIN` (all commuter-train messages, ~5 KB) and filter
+  locally on line designations **43 and 43X** or Barkarby's rail stop area 6051. `/v1/lines`
+  lists no line 43X (only 40, 41, 42, 43, 44, 48), so filtering by line ID isn't possible;
+  matching the designation string catches 43X if SL uses it in a message scope.
 
 ## SMHI SNOW1g v1
 
