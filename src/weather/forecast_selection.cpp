@@ -28,6 +28,27 @@ std::vector<HourlyForecast> selectUpcoming(const std::vector<HourlyForecast>& st
     return result;
 }
 
+std::vector<HourlyForecast> selectAtOffsets(const std::vector<HourlyForecast>& steps,
+                                            timeutil::UtcSeconds now,
+                                            const std::vector<int>& offsetsHours) {
+    const std::vector<HourlyForecast> upcoming = selectUpcoming(steps, now, steps.size());
+    if (upcoming.empty()) {
+        return {};
+    }
+    std::vector<HourlyForecast> result{upcoming.front()};
+    for (const int offset : offsetsHours) {
+        const timeutil::UtcSeconds target =
+            upcoming.front().intervalStart + offset * timeutil::kSecondsPerHour;
+        const auto covering = std::find_if(
+            upcoming.begin(), upcoming.end(),
+            [&](const HourlyForecast& s) { return s.intervalStart <= target && target < s.time; });
+        if (covering != upcoming.end()) {
+            result.push_back(*covering);
+        }
+    }
+    return result;
+}
+
 int localStartHour(const HourlyForecast& step) {
     return timeutil::toStockholm(step.intervalStart).hour;
 }

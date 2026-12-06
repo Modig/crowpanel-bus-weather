@@ -22,9 +22,20 @@ static void test_buttons_are_rtc_capable() {
     }
 }
 
+static void test_forecast_fetch_covers_strip() {
+    int previous = 0;
+    for (int offset : config::smhi::kStripOffsetsHours) {
+        TEST_ASSERT_TRUE(offset > previous);  // strip reads left to right in time
+        previous = offset;
+    }
+    // Current hour + last offset, + SMHI's leading past hour, + one spare.
+    TEST_ASSERT_TRUE(config::smhi::kTimeseriesCount >= previous + 3);
+}
+
 int main() {
     UNITY_BEGIN();
     RUN_TEST(test_bus_refresh_fits_in_session);
     RUN_TEST(test_buttons_are_rtc_capable);
+    RUN_TEST(test_forecast_fetch_covers_strip);
     return UNITY_END();
 }

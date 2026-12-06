@@ -15,9 +15,9 @@
 
 namespace app {
 
-// Bytes reserved for the packed AppState. A typical state needs ~2 KB; the
-// ESP32-S3 has 8 KB of RTC slow memory.
-constexpr std::size_t kPackedStateCapacity = 3584;
+// Bytes reserved for the packed AppState. A typical state needs ~2.5 KB (16
+// forecast steps are ~1 KB of it); the ESP32-S3 has 8 KB of RTC slow memory.
+constexpr std::size_t kPackedStateCapacity = 4096;
 
 // Lets Wi-Fi reconnect without scanning: the access point and channel used
 // last time. Owned by the platform layer, stored here so all sleep-surviving

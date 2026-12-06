@@ -41,10 +41,16 @@ responses from that day.
 
 - `GET .../snow1g/version/1/parameter.json` lists the parameters
   (`test/fixtures/smhi_snow1g_parameters.json`). Missing value = 9999 for all of them.
-- Point request with `?timeseries=5&parameters=...` is about 2 KB (the full forecast is 76 KB,
-  92 steps).
+- Point request with `?timeseries=16&parameters=...` is about 5.5 KB (`timeseries=5` was about
+  2 KB; the full forecast is 76 KB, 92 steps). Steps are hourly well beyond the 16 we fetch.
 - `time` is UTC (`Z`) and marks the **end** of the step's interval; `intervalParametersStartTime`
-  is its start. The first step returned covers the current hour.
+  is its start. The series starts at the hour of `referenceTime`, so the first step usually
+  covers the current hour but can be the one that just ended (fetched 11:11Z with
+  `referenceTime` 10:45Z, the first step was 10–11Z:
+  `test/fixtures/smhi_snow1g_jarfalla_2026-12-06.json`).
+- **Decision:** show the current hour plus +3, +6 and +12 h. Fetch 16 steps: 13 for the display,
+  one for a possibly already-past first step, two spare so an old download survives failed
+  refreshes.
 - Parameters used:
 
 | name | unit | notes |

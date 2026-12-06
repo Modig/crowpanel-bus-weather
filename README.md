@@ -70,7 +70,7 @@ nothing is stored in NVS, and the firmware builds without it. **Never commit rea
   - **Large:** the current hour's temperature and illustration (sun, cloud, umbrella, snowman,
     lightning, fog; moon versions at night).
   - **Details:** wind with gusts, cloud cover, precipitation, and thunder from 10 %.
-  - **Strip:** the next four hours.
+  - **Strip:** the forecast 3, 6 and 12 hours ahead (e.g. at 13:05: 16:00, 19:00, 01:00).
   - **Updates:** once an hour, just after the full hour.
 - **Offline:** if Wi-Fi or an API fails, the last data stays on screen with an inverted
   **"Offline · Uppdaterad 13:10 (12 min sedan)"** marker. Bus minutes are always recomputed from
@@ -92,7 +92,7 @@ The device is built to run on a LiPo battery. What it does:
 - **Wi-Fi only while fetching:** connect → fetch → `WiFi.disconnect(true)` + `WIFI_OFF`. The
   access point (BSSID) and channel are cached so reconnects skip the scan. Timeout 10 s.
 - **Fetch only what's due:** bus every 30 s in bus mode, disturbances every 5 min, weather once
-  per hour (about 2 KB: only 5 hours and 9 parameters). NTP time sync only while Wi-Fi is up
+  per hour (about 5.5 KB: only 16 hours and 9 parameters). NTP time sync only while Wi-Fi is up
   anyway, at most every 6 hours; the ESP32 keeps time through deep sleep.
 - **Retry backoff:** after failures, timer wakes wait 30 s → 1 → 2 → 5 → 10 min before the
   next network attempt. The bus countdown keeps updating offline. A button press always tries
@@ -125,7 +125,7 @@ All free, no API keys. Details, IDs and code tables are in [docs/api-notes.md](d
 |---|---|---|
 | Departures | SL Transport `…/v1/sites/5856/departures?transport=BUS` | `expected` time (real-time) with fallback to `scheduled`; times are Stockholm local time |
 | Disturbances | SL Deviations `…/v1/messages?transport_mode=TRAIN` | Filtered locally: lines 43/43X or Barkarby (stop area 6051), currently active, `importance_level` ≥ 6 |
-| Weather | SMHI SNOW1g v1 point forecast, Järfälla (59.42, 17.83) | `timeseries=5` and only the 9 parameters shown |
+| Weather | SMHI SNOW1g v1 point forecast, Järfälla (59.42, 17.83) | `timeseries=16` and only the 9 parameters shown |
 
 **HTTPS without certificate validation** (`WiFiClientSecure::setInsecure()`). The data is
 public and read-only, and this avoids maintaining a certificate bundle that would eventually

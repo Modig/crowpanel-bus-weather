@@ -4,6 +4,7 @@
 #include <unity.h>
 
 #include <string>
+#include <vector>
 
 #include "../support/fixtures.h"
 #include "config.h"
@@ -26,7 +27,7 @@ UtcSeconds at(const char* iso) {
 static void test_real_response() {
     const auto r = parseForecastJson(readFixture("smhi_snow1g_jarfalla_2026-12-05.json"));
     TEST_ASSERT_TRUE(r.ok);
-    TEST_ASSERT_EQUAL(config::smhi::kTimeseriesCount, r.steps.size());
+    TEST_ASSERT_EQUAL(5, r.steps.size());  // fetched with timeseries=5
     const HourlyForecast& first = r.steps[0];
     TEST_ASSERT_EQUAL_INT64(at("2026-12-05T13:00:00Z"), first.time);
     TEST_ASSERT_EQUAL_INT64(at("2026-12-05T12:00:00Z"), first.intervalStart);
@@ -39,6 +40,18 @@ static void test_real_response() {
     TEST_ASSERT_EQUAL(0, *first.precipitationType);
     TEST_ASSERT_EQUAL(2, *first.thunderProbability);
     TEST_ASSERT_EQUAL(6, *first.symbolCode);
+}
+
+static void test_real_response_with_configured_count() {
+    // Fetched at 11:11Z with the configured timeseries count. SMHI started at
+    // the model's reference hour (10:45Z), i.e. the step that was already over.
+    const auto r = parseForecastJson(readFixture("smhi_snow1g_jarfalla_2026-12-06.json"));
+    TEST_ASSERT_TRUE(r.ok);
+    TEST_ASSERT_EQUAL(config::smhi::kTimeseriesCount, r.steps.size());
+    TEST_ASSERT_EQUAL_INT64(at("2026-12-06T10:00:00Z"), r.steps.front().intervalStart);
+    for (std::size_t i = 1; i < r.steps.size(); ++i) {  // hourly all the way
+        TEST_ASSERT_EQUAL_INT64(timeutil::kSecondsPerHour, r.steps[i].time - r.steps[i - 1].time);
+    }
 }
 
 static void test_missing_values_become_empty() {
@@ -92,6 +105,46 @@ static void test_select_current_and_next_hours() {
     // Exactly on the hour the step ending now is over.
     steps = weather::selectUpcoming(r.steps, at("2026-12-05T13:00:00Z"), 1);
     TEST_ASSERT_EQUAL_INT64(at("2026-12-05T14:00:00Z"), steps[0].time);
+}
+
+static void test_select_at_strip_offsets() {
+    const auto r = parseForecastJson(readFixture("smhi_snow1g_jarfalla_2026-12-06.json"));
+    const std::vector<int> offsets{3, 6, 12};
+    // 12:12 local = 11:12Z: current 11–12Z, then 14Z, 17Z and 23Z.
+    auto steps = weather::selectAtOffsets(r.steps, at("2026-12-06T11:12:00Z"), offsets);
+    TEST_ASSERT_EQUAL(4, steps.size());
+    TEST_ASSERT_EQUAL_INT64(at("2026-12-06T11:00:00Z"), steps[0].intervalStart);
+    TEST_ASSERT_EQUAL_INT64(at("2026-12-06T14:00:00Z"), steps[1].intervalStart);
+    TEST_ASSERT_EQUAL_INT64(at("2026-12-06T17:00:00Z"), steps[2].intervalStart);
+    TEST_ASSERT_EQUAL_INT64(at("2026-12-06T23:00:00Z"), steps[3].intervalStart);
+
+    // Two failed refreshes later the download still reaches +12 h.
+    steps = weather::selectAtOffsets(r.steps, at("2026-12-06T13:20:00Z"), offsets);
+    TEST_ASSERT_EQUAL(4, steps.size());
+    TEST_ASSERT_EQUAL_INT64(at("2026-12-07T01:00:00Z"), steps[3].intervalStart);
+
+    // One more hour and +12 h is past the data: it is left out, the rest stays.
+    steps = weather::selectAtOffsets(r.steps, at("2026-12-06T14:20:00Z"), offsets);
+    TEST_ASSERT_EQUAL(3, steps.size());
+    TEST_ASSERT_EQUAL_INT64(at("2026-12-06T20:00:00Z"), steps[2].intervalStart);
+
+    // Nothing covers now: nothing at all.
+    TEST_ASSERT_EQUAL(
+        0, weather::selectAtOffsets(r.steps, at("2026-12-07T02:00:00Z"), offsets).size());
+}
+
+static void test_select_at_offsets_skips_gaps() {
+    const auto r = parseForecastJson(readFixture("smhi_snow1g_jarfalla_2026-12-06.json"));
+    std::vector<HourlyForecast> gappy;
+    for (const HourlyForecast& s : r.steps) {
+        if (s.intervalStart != at("2026-12-06T17:00:00Z")) {
+            gappy.push_back(s);
+        }
+    }
+    const auto steps = weather::selectAtOffsets(gappy, at("2026-12-06T11:12:00Z"), {3, 6, 12});
+    TEST_ASSERT_EQUAL(3, steps.size());  // +6 h missing, never replaced by a neighbour
+    TEST_ASSERT_EQUAL_INT64(at("2026-12-06T14:00:00Z"), steps[1].intervalStart);
+    TEST_ASSERT_EQUAL_INT64(at("2026-12-06T23:00:00Z"), steps[2].intervalStart);
 }
 
 static void test_select_sorts_steps() {
@@ -189,10 +242,13 @@ static void test_parameter_units() {
 int main() {
     UNITY_BEGIN();
     RUN_TEST(test_real_response);
+    RUN_TEST(test_real_response_with_configured_count);
     RUN_TEST(test_missing_values_become_empty);
     RUN_TEST(test_missing_interval_start_defaults_to_one_hour_before);
     RUN_TEST(test_invalid_input);
     RUN_TEST(test_select_current_and_next_hours);
+    RUN_TEST(test_select_at_strip_offsets);
+    RUN_TEST(test_select_at_offsets_skips_gaps);
     RUN_TEST(test_select_sorts_steps);
     RUN_TEST(test_local_hours_across_october_dst);
     RUN_TEST(test_local_hours_across_march_dst_and_winter);

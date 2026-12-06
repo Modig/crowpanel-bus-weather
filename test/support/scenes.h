@@ -106,19 +106,18 @@ inline std::vector<Scene> allScenes() {
     scenes.push_back(
         busScene("bus_empty", {{}, at("2026-12-05T01:30:00"), false, ""}, "2026-12-05T01:30:00"));
 
-    // Real SMHI data as fetched on 2026-12-05 (overcast, daytime).
+    // Real SMHI data as fetched on 2026-12-06 (clear, daytime; moon later).
     const auto realForecast =
-        weather::parseForecastJson(readFixture("smhi_snow1g_jarfalla_2026-12-05.json")).steps;
-    scenes.push_back(weatherScene("weather_real", {realForecast, at("2026-12-05T12:16:11Z"), false},
-                                  "2026-12-05T12:22:00Z"));
+        weather::parseForecastJson(readFixture("smhi_snow1g_jarfalla_2026-12-06.json")).steps;
+    scenes.push_back(weatherScene("weather_real", {realForecast, at("2026-12-06T11:11:06Z"), false},
+                                  "2026-12-06T11:12:00Z"));
 
     // Clear night going partly cloudy (moon icons).
     scenes.push_back(weatherScene("weather_night",
                                   {{step("2026-12-05T21:00:00Z", -3.4f, 1, 0, 0, 2, 4, 20, 0, 0),
-                                    step("2026-12-05T22:00:00Z", -4.1f, 2, 0, 0, 2, 4, 20, 1, 0),
-                                    step("2026-12-05T23:00:00Z", -4.6f, 3, 0, 0, 3, 5, 30, 4, 0),
-                                    step("2026-12-06T00:00:00Z", -5.0f, 6, 0, 0, 3, 6, 30, 8, 0),
-                                    step("2026-12-06T01:00:00Z", -5.2f, 7, 0, 0, 1, 2, 30, 8, 0)},
+                                    step("2026-12-06T00:00:00Z", -4.1f, 2, 0, 0, 2, 4, 20, 1, 0),
+                                    step("2026-12-06T03:00:00Z", -4.6f, 3, 0, 0, 3, 5, 30, 4, 0),
+                                    step("2026-12-06T09:00:00Z", -5.2f, 7, 0, 0, 1, 2, 30, 8, 0)},
                                    at("2026-12-05T20:02:00Z"),
                                    false},
                                   "2026-12-05T20:10:00Z"));
@@ -127,10 +126,9 @@ inline std::vector<Scene> allScenes() {
     scenes.push_back(
         weatherScene("weather_snow",
                      {{step("2026-12-05T13:00:00Z", -0.4f, 26, 1.2f, 5, 8, 14, 10, 8, 0),
-                       step("2026-12-05T14:00:00Z", 0.2f, 26, 1.6f, 6, 9, 15, 15, 8, 0),
-                       step("2026-12-05T15:00:00Z", 0.8f, 23, 0.9f, 7, 9, 16, 20, 8, 0),
-                       step("2026-12-05T16:00:00Z", 1.4f, 19, 2.3f, 1, 10, 17, 30, 8, 0),
-                       step("2026-12-05T17:00:00Z", 1.1f, 12, 0.4f, 7, 8, 13, 30, 8, 0)},
+                       step("2026-12-05T16:00:00Z", 0.8f, 23, 0.9f, 7, 9, 16, 20, 8, 0),
+                       step("2026-12-05T19:00:00Z", 1.4f, 19, 2.3f, 1, 10, 17, 30, 8, 0),
+                       step("2026-12-06T01:00:00Z", 1.1f, 12, 0.4f, 7, 8, 13, 30, 8, 0)},
                       at("2026-12-05T12:02:00Z"),
                       false},
                      "2026-12-05T12:10:00Z"));
@@ -139,18 +137,17 @@ inline std::vector<Scene> allScenes() {
     scenes.push_back(
         weatherScene("weather_thunder",
                      {{step("2026-07-10T13:00:00Z", 24.6f, 11, 3.4f, 2, 6, 15, 225, 7, 40),
-                       step("2026-07-10T14:00:00Z", 23.2f, 21, 1.1f, 2, 5, 12, 225, 6, 35),
-                       step("2026-07-10T15:00:00Z", 22.0f, 9, 0.6f, 1, 4, 9, 240, 5, 12),
-                       step("2026-07-10T16:00:00Z", 21.7f, 4, 0, 0, 3, 7, 250, 3, 5),
-                       step("2026-07-10T17:00:00Z", 21.3f, 1, 0, 0, 3, 6, 250, 1, 2)},
+                       step("2026-07-10T16:00:00Z", 23.2f, 21, 1.1f, 2, 5, 12, 225, 6, 35),
+                       step("2026-07-10T19:00:00Z", 22.0f, 9, 0.6f, 1, 4, 9, 240, 5, 12),
+                       step("2026-07-11T01:00:00Z", 17.3f, 1, 0, 0, 3, 6, 250, 1, 2)},
                       at("2026-07-10T12:02:00Z"),
                       false},
                      "2026-07-10T12:10:00Z"));
 
-    // Fetch failed for two hours: old forecast, offline marker.
+    // Fetch failed for two hours: old forecast (still reaching +12 h), offline marker.
     scenes.push_back(weatherScene("weather_offline",
-                                  {realForecast, at("2026-12-05T12:16:11Z"), true},
-                                  "2026-12-05T14:20:00Z"));
+                                  {realForecast, at("2026-12-06T11:11:06Z"), true},
+                                  "2026-12-06T13:20:00Z"));
 
     scenes.push_back(
         weatherScene("weather_no_data", {{}, std::nullopt, true}, "2026-12-05T12:10:00Z"));

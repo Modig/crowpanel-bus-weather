@@ -264,7 +264,7 @@ static void test_urls() {
     const std::string forecast = app::forecastUrl();
     TEST_ASSERT_EQUAL(0, forecast.find("https://opendata-download-metfcst.smhi.se/api/category/"
                                        "snow1g/version/1/geotype/point/lon/17.8300/lat/59.4200/"
-                                       "data.json?timeseries=5&parameters=air_temperature,"));
+                                       "data.json?timeseries=16&parameters=air_temperature,"));
 }
 
 int main() {

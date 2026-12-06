@@ -1,11 +1,12 @@
-// weather_screen — current hour large on the left, next hours in a strip:
+// weather_screen — current hour large on the left, later hours in a strip
+// (config::smhi::kStripOffsetsHours, e.g. +3, +6 and +12 hours):
 //
 //   Järfälla                                   Uppdaterad 13:02
 //   ─────────────────────────────────────────────────────────────
-//   ( big icon )   4°                 │ 14:00  15:00  16:00  17:00
-//                  Vind SV 4 m/s      │  icon   icon   icon   icon
-//                  Molnighet 100 %    │   4°     4°     3°     3°
-//                  Uppehåll           │ 0,2 mm
+//   ( big icon )   4°                 │  16:00    19:00    01:00
+//                  Vind SV 4 m/s      │   icon     icon     icon
+//                  Molnighet 100 %    │    4°       3°       1°
+//                  Uppehåll           │  0,2 mm
 #include "config.h"
 #include "ui/fonts/fonts.h"
 #include "ui/icons/icons.h"

@@ -1,6 +1,9 @@
 // view_builder — see header.
 #include "ui/view_builder.h"
 
+#include <iterator>
+#include <vector>
+
 #include "bus/departure_selection.h"
 #include "config.h"
 #include "ui/format.h"
@@ -110,7 +113,9 @@ WeatherView buildWeatherView(const WeatherInput& input, timeutil::UtcSeconds now
         view.status = view.offline ? config::text::kOffline : "";
     }
 
-    const auto steps = weather::selectUpcoming(input.steps, now, config::smhi::kTimeseriesCount);
+    const std::vector<int> offsets(std::begin(config::smhi::kStripOffsetsHours),
+                                   std::end(config::smhi::kStripOffsetsHours));
+    const auto steps = weather::selectAtOffsets(input.steps, now, offsets);
     if (steps.empty()) {
         return view;
     }

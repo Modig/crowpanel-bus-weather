@@ -195,9 +195,13 @@ constexpr char kBaseUrl[] =
 // Järfälla. SMHI snaps to the nearest grid point (59.42618, 17.821354).
 constexpr double kLatitude = 59.42;
 constexpr double kLongitude = 17.83;
-// Forecast steps fetched per update: the step covering the current hour plus
-// the four upcoming hours shown in the strip. Keeps the response ~2 KB.
-constexpr int kTimeseriesCount = 5;
+// Strip entries: hours after the current hour (which is shown large).
+constexpr int kStripOffsetsHours[] = {3, 6, 12};
+// Forecast steps fetched per update (SMHI steps are hourly this far ahead):
+// the current hour up to the last strip offset (13), plus the already-past
+// hour SMHI sometimes starts with, plus two spare hours so an old download
+// still fills the strip after failed refreshes. About 5.5 KB.
+constexpr int kTimeseriesCount = 16;
 // Only the parameters we display (the full response is ~76 KB).
 constexpr char kParameters[] =
     "air_temperature,wind_speed,wind_speed_of_gust,wind_from_direction,"
@@ -205,8 +209,6 @@ constexpr char kParameters[] =
     "predominant_precipitation_type_at_surface,thunderstorm_probability,symbol_code";
 // SMHI's marker for a missing value in any parameter.
 constexpr double kMissingValue = 9999;
-// Hours in the compact strip, after the current hour (which is shown large).
-constexpr int kStripHours = kTimeseriesCount - 1;
 // Thunder probability (%) is only shown at or above this value; SMHI reports
 // a low single-digit probability almost all the time.
 constexpr int kThunderShowThresholdPercent = 10;

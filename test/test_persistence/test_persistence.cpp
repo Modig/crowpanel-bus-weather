@@ -8,6 +8,7 @@
 #include "app/byte_codec.h"
 #include "app/persistence.h"
 #include "bus/departures_parser.h"
+#include "config.h"
 #include "ui/view_builder.h"
 #include "weather/smhi_parser.h"
 
@@ -44,9 +45,9 @@ AppState realisticState() {
     s.bus.deviations = {d};
     s.bus.fetchedAt = at("2026-12-05T13:20:00");
     s.weather.steps =
-        weather::parseForecastJson(readFixture("smhi_snow1g_jarfalla_2026-12-05.json")).steps;
+        weather::parseForecastJson(readFixture("smhi_snow1g_jarfalla_2026-12-06.json")).steps;
     s.weather.steps[1].windGustMs.reset();  // a missing value must stay missing
-    s.weather.fetchedAt = at("2026-12-05T12:16:00Z");
+    s.weather.fetchedAt = at("2026-12-06T11:11:06Z");
     s.weather.lastFetchFailed = true;
     s.refresh = {true, 4};
     s.shown = ui::ScreenView::of(ui::buildBusView(
@@ -102,14 +103,15 @@ static void test_round_trip_weather_state_and_view() {
     AppState original = realisticState();
     original.scheduler.mode = app::Mode::Weather;
     original.shown = ui::ScreenView::of(ui::buildWeatherView(
-        {original.weather.steps, original.weather.fetchedAt, true}, at("2026-12-05T12:22:00Z")));
+        {original.weather.steps, original.weather.fetchedAt, true}, at("2026-12-06T11:12:00Z")));
     PersistentState block{};
     TEST_ASSERT_TRUE(saveState(original, block));
     AppState loaded;
     TEST_ASSERT_TRUE(loadState(block, loaded));
     TEST_ASSERT_TRUE(loaded.scheduler.mode == app::Mode::Weather);
     TEST_ASSERT_TRUE(*loaded.shown == *original.shown);
-    TEST_ASSERT_EQUAL(original.weather.steps.size(), loaded.weather.steps.size());
+    TEST_ASSERT_EQUAL(config::smhi::kTimeseriesCount, loaded.weather.steps.size());
+    TEST_ASSERT_EQUAL(3, loaded.shown->weather.hours.size());
     const auto& a = original.weather.steps[0];
     const auto& b = loaded.weather.steps[0];
     TEST_ASSERT_EQUAL_INT64(a.time, b.time);

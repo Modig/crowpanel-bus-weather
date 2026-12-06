@@ -5,6 +5,7 @@
 #include <algorithm>
 
 #include "app/byte_codec.h"
+#include "config.h"
 
 namespace app {
 namespace {
@@ -16,7 +17,8 @@ constexpr uint32_t kVersion = 1;
 constexpr std::size_t kMaxDepartures = 8;  // at most ui::kMaxRows are ever shown
 constexpr std::size_t kMaxDeviations = 3;
 constexpr std::size_t kMaxScopeItems = 4;
-constexpr std::size_t kMaxForecastSteps = 8;
+constexpr std::size_t kMaxForecastSteps = 16;
+static_assert(kMaxForecastSteps >= config::smhi::kTimeseriesCount, "keep every fetched step");
 constexpr std::size_t kMaxShortText = 16;  // line numbers, "12 min", "14:00"
 constexpr std::size_t kMaxText = 96;       // status lines, weather details
 constexpr std::size_t kMaxDestination = 64;

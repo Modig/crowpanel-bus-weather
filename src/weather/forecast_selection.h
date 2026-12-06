@@ -1,5 +1,5 @@
 // forecast_selection — picks the forecast steps to show (the current hour plus
-// the upcoming ones) and derives display-ready values from a step.
+// upcoming ones) and derives display-ready values from a step.
 #pragma once
 
 #include <cstddef>
@@ -15,6 +15,14 @@ namespace weather {
 // hour-old download useful if a refresh fails.
 std::vector<HourlyForecast> selectUpcoming(const std::vector<HourlyForecast>& steps,
                                            timeutil::UtcSeconds now, std::size_t count);
+
+// The step covering `now` (as in selectUpcoming), followed by the steps that
+// start `offsetsHours` hours after it, in the given order. An offset the data
+// does not reach (e.g. an old download) is left out. Empty if no step covers
+// `now` or later.
+std::vector<HourlyForecast> selectAtOffsets(const std::vector<HourlyForecast>& steps,
+                                            timeutil::UtcSeconds now,
+                                            const std::vector<int>& offsetsHours);
 
 // Stockholm wall-clock hour (0–23) at which a step starts, for labels like "14".
 int localStartHour(const HourlyForecast& step);

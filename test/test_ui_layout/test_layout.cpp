@@ -4,12 +4,14 @@
 
 #include <algorithm>
 
+#include "../support/fixtures.h"
 #include "../support/pbm.h"
 #include "config.h"
 #include "ui/fonts/fonts.h"
 #include "ui/format.h"
 #include "ui/screens/screens.h"
 #include "ui/view_builder.h"
+#include "weather/smhi_parser.h"
 
 using timeutil::UtcSeconds;
 
@@ -227,6 +229,23 @@ static void test_weather_view_without_data() {
     TEST_ASSERT_EQUAL_STRING("Järfälla", view.title.c_str());
 }
 
+static void test_weather_strip_shows_plus_3_6_12_hours() {
+    const auto steps =
+        weather::parseForecastJson(readFixture("smhi_snow1g_jarfalla_2026-12-06.json")).steps;
+    const ui::WeatherInput input{steps, at("2026-12-06T11:11:06Z"), false};
+    // 12:12 local: large = 12:00 hour, strip = 15:00, 18:00 and 00:00.
+    const ui::WeatherView view = ui::buildWeatherView(input, at("2026-12-06T11:12:00Z"));
+    TEST_ASSERT_EQUAL_STRING("4°", view.temperature.c_str());
+    TEST_ASSERT_EQUAL(3, view.hours.size());
+    TEST_ASSERT_EQUAL_STRING("15:00", view.hours[0].hour.c_str());
+    TEST_ASSERT_EQUAL_STRING("18:00", view.hours[1].hour.c_str());
+    TEST_ASSERT_EQUAL_STRING("00:00", view.hours[2].hour.c_str());
+    TEST_ASSERT_EQUAL_STRING("2°", view.hours[0].temperature.c_str());
+    TEST_ASSERT_EQUAL_STRING("1°", view.hours[2].temperature.c_str());
+    TEST_ASSERT_EQUAL(static_cast<int>(weather::WeatherIcon::Moon),
+                      static_cast<int>(view.hours[1].icon));  // after sunset
+}
+
 int main() {
     UNITY_BEGIN();
     RUN_TEST(test_canvas_pixels_and_clipping);
@@ -241,5 +260,6 @@ int main() {
     RUN_TEST(test_view_equality_detects_changes);
     RUN_TEST(test_weather_view_details_and_night);
     RUN_TEST(test_weather_view_without_data);
+    RUN_TEST(test_weather_strip_shows_plus_3_6_12_hours);
     return UNITY_END();
 }
